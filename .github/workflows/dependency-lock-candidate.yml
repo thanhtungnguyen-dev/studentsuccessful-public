@@ -41,9 +41,9 @@ jobs:
           NODE
           # Resolve from the reviewed direct pins, without lifecycle scripts or force.
           rm package-lock.json
-          npm install --package-lock-only --ignore-scripts
+          npm exec --yes --package=npm@11.6.2 -- npm install --package-lock-only --ignore-scripts
       - name: Report candidate audit
-        run: npm audit --json --audit-level=high
+        run: npm exec --yes --package=npm@11.6.2 -- npm audit --json --audit-level=high
         continue-on-error: true
       - name: Print public lock candidate for review
         if: ${{ !cancelled() }}
