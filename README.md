@@ -60,9 +60,9 @@ These documents describe the original product architecture; the public snapshot 
 
 ## Public edition scope
 
-The public repository is a disconnected source portfolio, not a production mirror. It contains the frontend, fictional demo adapters, API schemas, persistence models, repositories, selected API routes, core services and selected regression tests. Backend entrypoint, remaining services, migrations, and a full independent test run are pending. Production deployment configuration, private data, job bridge/inbox wiring and operational history are excluded.
+The public repository is a disconnected source portfolio, not a production mirror. It contains the frontend, fictional demo adapters, API schemas, persistence models, repositories, selected API routes, core services and selected regression tests. The original migration revision set and a local-only API entrypoint are included. Some integration services and live routes are deliberately omitted or unmounted. Independent build, migration and regression execution remain pending. Production deployment configuration, private data, job bridge/inbox wiring and operational history are excluded.
 
-The existing Vercel product is maintained separately. The local demo uses browser storage, disables API proxying by default, and does not need a database. If local backend mode is explicitly enabled, proxy destinations are restricted to loopback. The public backend configuration also rejects production and live automation. These controls are not a substitute for an independent security audit.
+The existing Vercel product is maintained separately. The local demo uses browser storage, disables API proxying by default, and does not need a database. If local backend mode is explicitly enabled, proxy destinations are restricted to loopback. The public backend configuration rejects production and live automation; database targets must use loopback, a dedicated studentsuccessful_demo database (or a studentsuccessful_demo_ prefixed database), and no URL query overrides. Alembic applies the same guard to explicit URLs and supplied connections. These controls are not a substitute for an independent security audit.
 
 ### Selected backend regression tests
 

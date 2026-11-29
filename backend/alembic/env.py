@@ -9,6 +9,7 @@ from sqlalchemy import engine_from_config, pool
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../..")))
 
 from backend.app.core.config import settings
+from backend.app.core.portfolio_database import require_local_database
 from backend.app.models import Base
 
 # this is the Alembic Config object, which provides
@@ -32,6 +33,7 @@ target_metadata = Base.metadata
 
 def run_migrations_offline() -> None:
     url = config.get_main_option("sqlalchemy.url")
+    require_local_database(url)
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -46,6 +48,7 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     supplied_connection = config.attributes.get("connection")
     if supplied_connection is not None:
+        require_local_database(supplied_connection.engine.url)
         context.configure(
             connection=supplied_connection,
             target_metadata=target_metadata,
@@ -60,6 +63,7 @@ def run_migrations_online() -> None:
     current_url = config.get_main_option("sqlalchemy.url")
     if not current_url or "driver://user:pass" in current_url:
         current_url = settings.migration_database_url
+    require_local_database(current_url)
     configuration["sqlalchemy.url"] = current_url
 
     connectable = engine_from_config(

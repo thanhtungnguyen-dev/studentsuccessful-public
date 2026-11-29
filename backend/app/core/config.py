@@ -6,6 +6,8 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
+
+from backend.app.core.portfolio_database import require_local_database
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Determine project root
@@ -144,9 +146,7 @@ class Settings(BaseSettings):
             raise ValueError("Public portfolio backend supports local development and tests only")
         for dsn in (self.DATABASE_URL, self.DATABASE_MIGRATION_URL):
             if dsn:
-                target = urlsplit(dsn)
-                if target.scheme not in {"postgresql", "postgresql+psycopg2"} or target.hostname not in {"localhost", "127.0.0.1", "::1"} or target.query or target.fragment:
-                    raise ValueError("Public portfolio requires a loopback PostgreSQL database with no URL options")
+                require_local_database(dsn)
         if self.HOST not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError("Public portfolio backend must bind to loopback")
         if (self.STORAGE_BACKEND != "local" or self.GOOGLE_OAUTH_CLIENT_ID or self.GOOGLE_OAUTH_CLIENT_SECRET
