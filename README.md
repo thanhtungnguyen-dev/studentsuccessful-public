@@ -4,6 +4,7 @@
   <p><strong>A student career workspace that turns scattered job listings into actionable, evidence-driven opportunities.</strong></p>
   <p>
     <a href="https://studentsuccessful.vercel.app/"><strong>Live product</strong></a> ·
+    <a href="#product-preview">Preview</a> ·
     <a href="#system-design">Architecture</a> ·
     <a href="#engineering-journey">Engineering journey</a> ·
     <a href="#why-this-tech-stack">Tech stack</a> ·
@@ -27,6 +28,33 @@ I wanted one workspace that reduces this manual work while keeping the student i
 | --- | --- | --- |
 | Find and verify relevant opportunities. | Compare job requirements with recorded skills and experience. | Prepare evidence-grounded resumes, review drafts and track applications. |
 
+## Product preview
+
+<p align="center">
+  <a href="docs/screenshots/jobs.jpg"><img src="docs/screenshots/jobs.jpg" alt="Job discovery workspace with filters, opportunity cards and employer details" width="100%" /></a>
+</p>
+
+<p align="center"><em>Discover roles, inspect source information and organize opportunities.</em></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/screenshots/fit-analysis.jpg"><img src="docs/screenshots/fit-analysis.jpg" alt="Fit analysis showing recorded evidence and unknown requirements" width="100%" /></a><br /><strong>Evidence-based fit</strong></td>
+    <td width="50%" align="center"><a href="docs/screenshots/applications.jpg"><img src="docs/screenshots/applications.jpg" alt="Application tracker with status cards and notes" width="100%" /></a><br /><strong>Application tracking</strong></td>
+  </tr>
+</table>
+
+<details>
+<summary>Landing page and mobile workspace</summary>
+
+<p align="center">
+  <a href="docs/screenshots/landing.jpg"><img src="docs/screenshots/landing.jpg" alt="StudentSuccessful landing page" width="68%" /></a>
+  <a href="docs/screenshots/mobile-jobs.jpg"><img src="docs/screenshots/mobile-jobs.jpg" alt="Responsive job discovery screen on mobile" width="23%" /></a>
+</p>
+
+</details>
+
+<sub>Archived screenshots of the actual fictional-data demo. Listings and application states are examples, not current vacancies or personal application outcomes. Select an image for the full-size view.</sub>
+
 ## System design
 
 A **modular monolith** separates the dashboard, API, business rules and persistence. Background discovery prepares job data independently, so a user's search does not have to wait for employer websites.
@@ -38,7 +66,7 @@ flowchart TB
         A["Career pages / ATS<br/>Discovery agents"] --> B["Adapters<br/>Normalize + deduplicate"]
         B --> C["Versioned rules<br/>Eligibility + freshness"]
         C -->|"Uncertain"| Q["Verification / review"]
-        Q -.->|"New evidence"| C
+        Q -. New evidence .-> C
     end
     C -->|"Verified for publication"| DB[("PostgreSQL<br/>Jobs + user records")]
     subgraph APP["02 · Interactive application"]
@@ -83,7 +111,11 @@ sequenceDiagram
     W->>E: HTTPS GET public posting
     E-->>W: HTML or JSON
     Note over W: Normalize, deduplicate, evaluate rules
-    W->>D: Store canonical job and evidence
+    alt Eligible and verified
+        W->>D: Store canonical job and evidence
+    else Uncertain or ineligible
+        Note over W: Review or exclude from eligible feed
+    end
     U->>A: GET /api/v1/jobs?keyword=software
     Note over A: Validate query and session
     A->>D: Filter published jobs, paginate
@@ -219,41 +251,24 @@ The public snapshot contains 41 migration revisions and selected regression suit
 
 ## Run locally
 
-The existing [Vercel product](https://studentsuccessful.vercel.app/) is maintained separately. No second deployment is required.
-
-For the browser-local fictional demo, use Node.js 22 (22.13 or newer within major version 22):
+Choose the [live product](https://studentsuccessful.vercel.app/) or the isolated browser-local demo. The latter requires **Git and Node.js 22.13–22.x only**, no account, database or API key.
 
 ```bash
-cd frontend
+git clone https://github.com/thanhtungnguyen-dev/studentsuccessful-public.git
+cd studentsuccessful-public/frontend
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000/demo`. No production account or database is required. Installation and end-to-end execution of this snapshot still need independent verification.
+Open **[localhost:3000/demo](http://localhost:3000/demo)**, then explore [Jobs](http://localhost:3000/demo?tab=jobs), [Fit](http://localhost:3000/demo?tab=fit), [Resumes](http://localhost:3000/demo?tab=resumes) or [Tracker](http://localhost:3000/demo?tab=tracker).
 
-<details>
-<summary>Development checks</summary>
+| Want to… | Start here |
+| --- | --- |
+| Configure the demo, run checks or solve setup errors | [Developer guide](docs/developer-guide.md) |
+| Inspect local API or disposable PostgreSQL setup | [Experimental backend setup](docs/developer-guide.md#3-work-on-the-backend) |
+| See what has actually been verified | [Verification status](docs/public-verification.md) |
 
-From `frontend/`:
-
-```bash
-npm run type-check
-npm run lint
-npm test
-npm run build
-```
-
-From the repository root, in an isolated Python environment:
-
-```bash
-python -m pip install -r backend/requirements.txt
-python scripts/check_portfolio_source.py
-python -m pytest backend/tests/test_portfolio_database_isolation.py backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_eligibility_v6_scope.py backend/tests/test_phase4_positive_undergraduate.py backend/tests/test_description_condense.py
-```
-
-The optional API backend is restricted to loopback PostgreSQL and dedicated demo database names. Never use production credentials or infrastructure.
-
-</details>
+The quickstart matches the committed configuration; full installation and end-to-end execution are not yet verified. Never use production credentials.
 
 ## Explore the code
 
@@ -263,7 +278,7 @@ The optional API backend is restricted to loopback PostgreSQL and dedicated demo
 | [Architecture specification (historical)](docs/architecture.md) | [REST API](backend/app/api) · [Services](backend/app/services) |
 | [Domain model](docs/domain-model.md) | [Database models](backend/app/models) · [Repositories](backend/app/repositories) |
 | [Fit analysis](docs/fit-analysis.md) · [Analytics](docs/analytics.md) | [Frontend](frontend) |
-| [Public verification](docs/public-verification.md) | [Backend tests](backend/tests) |
+| [Developer guide](docs/developer-guide.md) · [Public verification](docs/public-verification.md) | [Backend tests](backend/tests) |
 
 This public source portfolio excludes private operational data and deployment workflows; live integration routes are unmounted. See [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). No new open-source license is granted.
 

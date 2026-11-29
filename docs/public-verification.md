@@ -8,7 +8,7 @@ The public source repository is separate from the existing Vercel product. It mu
 | --- | --- |
 | Python syntax, internal import paths and Alembic revision graph | `python scripts/check_portfolio_source.py` |
 | Isolated database target guard | `python -m pytest backend/tests/test_portfolio_database_isolation.py` |
-| Rule-based job eligibility and text condensation | Run the isolated backend tests listed in README |
+| Rule-based job eligibility and text condensation | Run the focused backend suites in [developer guide](developer-guide.md) |
 | Frontend types, tests and build | `npm ci`, `npm run type-check`, `npm test`, `npm run build` from frontend |
 | Local API and migrations | Use a disposable PostgreSQL database named studentsuccessful_demo or studentsuccessful_demo_test; no production credentials |
 | Release security | Full history secret scan, dependency vulnerability audit, and manual review of data/assets |
