@@ -42,7 +42,6 @@ export const metadata: Metadata = {
     "Tech internships, co-ops and new-grad roles in Canada, checked every day. Your resume and cover letter are tailored from your own experience, and nothing is sent until you approve it.",
   icons: {
     icon: [
-      { url: "/favicon.ico" },
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
