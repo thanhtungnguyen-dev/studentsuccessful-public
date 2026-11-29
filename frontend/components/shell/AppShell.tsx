@@ -27,7 +27,6 @@ import {
 import { AccountControls } from "../auth/AccountControls";
 import { SlidingIndicator } from "../ui/SlidingIndicator";
 import { useAuth } from "../auth/AuthProvider";
-import { apiClient } from "../../lib/api/client";
 import { isDemoModeEnabled } from "../../lib/demo/config";
 import { endDemoSession, resetDemoApiState } from "../../lib/demo/demo-store";
 
@@ -119,18 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [resetMessage, setResetMessage] = useState(false);
-  const [isReviewOperator, setIsReviewOperator] = useState(false);
   const demoEnabled = isDemoModeEnabled();
-
-  // Needs review is private to the discovery operator: the status route reveals a count only to them.
-  useEffect(() => {
-    if (!user || demoEnabled) return;
-    let active = true;
-    apiClient.getDiscoveryStatus()
-      .then((status) => { if (active) setIsReviewOperator(status.review_queue_count !== null && status.review_queue_count !== undefined); })
-      .catch(() => {});
-    return () => { active = false; };
-  }, [demoEnabled, user]);
 
   // Keep anonymous visitors on the public landing rather than exposing a
   // half-mounted workspace when they open a deep link or log out.
@@ -188,7 +176,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className="desktop-sidebar">
         {brand}
-        <WorkspaceNavigation pathname={pathname} showNeedsReview={isReviewOperator} />
+        <WorkspaceNavigation pathname={pathname} />
         <div className="sidebar-account">
           {demoEnabled && (
             <details className="ss-env-disclosure">
@@ -274,7 +262,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <X size={22} aria-hidden="true" />
             </button>
           </div>
-          <WorkspaceNavigation pathname={pathname} onNavigate={close} showNeedsReview={isReviewOperator} />
+          <WorkspaceNavigation pathname={pathname} onNavigate={close} />
           <div className="mobile-sheet-account" aria-label="Account controls">
             <AccountControls />
             <Link href="/onboarding/review" className="mobile-sheet-review" onClick={close}>Review profile setup</Link>

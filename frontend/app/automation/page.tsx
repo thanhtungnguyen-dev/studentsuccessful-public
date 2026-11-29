@@ -1,5 +1,5 @@
-import { AutomationPage } from "../../components/automation/AutomationPage";
+import { IntegrationsPage } from "../../components/integrations/IntegrationsPage";
 
 export default function Page() {
-  return <AutomationPage />;
+  return <IntegrationsPage title="Automation" />;
 }

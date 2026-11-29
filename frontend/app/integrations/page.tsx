@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { IntegrationsPage } from "../../components/integrations/IntegrationsPage";
 
 export default function Page() {
-  redirect("/automation");
+  return <IntegrationsPage title="Integrations" />;
 }

@@ -1,5 +1,5 @@
-import { NeedsReviewPage } from "../../components/discovery/NeedsReviewPage";
+import { IntegrationsPage } from "../../components/integrations/IntegrationsPage";
 
 export default function Page() {
-  return <NeedsReviewPage />;
+  return <IntegrationsPage title="Needs review" />;
 }

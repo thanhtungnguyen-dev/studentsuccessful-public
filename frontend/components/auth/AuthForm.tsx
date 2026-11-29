@@ -20,7 +20,7 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
   const { refresh } = useAuth();
   const router = useRouter();
   const demoEnabled = isDemoModeEnabled();
-  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true";
+  const googleEnabled = false; // Public edition does not mount OAuth routes.
   useEffect(() => {
     const reason = new URLSearchParams(window.location.search).get("google_error");
     const messages: Record<string, string> = {

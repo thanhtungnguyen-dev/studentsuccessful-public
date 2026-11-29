@@ -23,6 +23,6 @@ export function AccountControls({ desktopMenu = false }: { desktopMenu?: boolean
     finally { setBusy(false); }
   }
   if (desktopMenu && user) return <AccountMenu email={user.email} busy={busy} error={error} logout={logout} />;
-  return <><p className="signed-in"><UserRound className="account-avatar" size={18} aria-hidden="true" /><span className="account-identity"><span className="account-caption">Account</span><strong title={user?.email}>{user?.email}</strong></span></p>{user && process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true" && <a className="secondary" href="/api/v1/auth/google/link">Connect Google</a>}<button className="secondary" onClick={logout} disabled={busy}>{busy ? "Logging out…" : "Logout"}</button>{error && <><p role="alert" className="auth-error">{error}</p><Link href="/login">Login again</Link></>}</>;
+  return <><p className="signed-in"><UserRound className="account-avatar" size={18} aria-hidden="true" /><span className="account-identity"><span className="account-caption">Account</span><strong title={user?.email}>{user?.email}</strong></span></p><button className="secondary" onClick={logout} disabled={busy}>{busy ? "Logging out…" : "Logout"}</button>{error && <><p role="alert" className="auth-error">{error}</p><Link href="/login">Login again</Link></>}</>;
 
 }

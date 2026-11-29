@@ -1,16 +1,23 @@
-"use client";
-
 import Link from "next/link";
 import { PageHeader } from "../ui/PageHeader";
 
-/** Public portfolio edition: private integration endpoints and inboxes are intentionally disconnected. */
-export function IntegrationsPage() {
+/** Public edition: describe unavailable integrations without invoking private endpoints. */
+export function IntegrationsPage({ title = "Integrations" }: { title?: string }) {
   return (
     <main className="auth-shell dashboard-shell applications-shell">
       <Link href="/" className="brand">StudentSuccessful</Link>
-      <PageHeader title="Integrations" description="Explore the architecture of external career discovery and application tracking." />
-      <section className="auth-card dashboard-card"><h2>Job discovery</h2><p>External discovery agents provide candidate job records. A verification pipeline validates source evidence, eligibility and freshness before publication.</p></section>
-      <section className="auth-card dashboard-card"><h2>Application and profile updates</h2><p>Proposed updates are reviewed by the user before being accepted. Live account connections and private imports are disabled in this public edition.</p></section>
+      <PageHeader title={title} />
+      <section className="auth-card dashboard-card">
+        <h2>Public portfolio mode</h2>
+        <p>Live discovery, external accounts, automated application submission and operator review are not connected in this edition.</p>
+        <p>The original service design is included for engineering review. Explore job discovery, fit analysis and manual application tracking using the sample workspace.</p>
+        <Link className="secondary" href="/jobs">Browse jobs</Link>{" "}
+        <Link className="secondary" href="/applications">Application tracker</Link>
+      </section>
+      <section className="auth-card dashboard-card">
+        <h2>How the full system works</h2>
+        <p>Discovery produces candidate job records. The verification pipeline checks source evidence, eligibility and freshness. Students review proposed updates before accepting them.</p>
+      </section>
     </main>
   );
 }

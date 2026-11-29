@@ -28,3 +28,11 @@ uploads/
 local_automation/inbox/
 local_automation/output/
 local_automation/data/
+
+# Generated local data and compiler caches
+/data/
+/backend/data/
+*.tsbuildinfo
+.mypy_cache/
+.DS_Store
+Thumbs.db
