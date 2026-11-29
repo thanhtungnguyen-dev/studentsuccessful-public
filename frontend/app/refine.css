@@ -1,0 +1,107 @@
+/*
+ * Refine layer (loaded last, workspace only): less "plastic".
+ * Flat paper surfaces with hairline borders instead of soft shadows, smaller radii,
+ * one sans family with real weight contrast, quieter status labels, crisper buttons.
+ */
+.workspace {
+  --r-card: 10px;
+  --r-control: 7px;
+  --font-head: var(--font-ssi-manrope), var(--font-ssi-inter), system-ui, sans-serif;
+  --font-body: var(--font-ssi-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+.workspace main { font-family: var(--font-body); }
+
+/* Headings: one sans family, tight, confident. */
+.workspace h1, .workspace .profile-title, .workspace main h1 {
+  font-family: var(--font-head) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  font-size: clamp(1.6rem, 1.2rem + 1vw, 2rem);
+  line-height: 1.15;
+}
+.workspace main h2 { font-family: var(--font-head); font-weight: 650 !important; letter-spacing: -0.015em; }
+.workspace main h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; }
+
+/* Surfaces: flat paper, hairline border, no floating shadow. */
+.workspace .auth-card,
+.workspace .dashboard-card,
+.workspace .application-card,
+.workspace .ui-card,
+.workspace .skills-to-learn,
+.workspace .job-detail,
+.workspace [class*="-panel"] {
+  border-radius: var(--r-card) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--border-subtle) !important;
+  background: var(--surface);
+}
+.workspace .application-card { transition: border-color 160ms ease; }
+.workspace .application-card:hover { border-color: var(--control-border) !important; }
+
+/* Buttons: crisp rectangles, clear hierarchy. */
+.workspace .primary,
+.workspace .secondary,
+.workspace button.primary,
+.workspace button.secondary,
+.workspace a.primary,
+.workspace a.secondary {
+  border-radius: var(--r-control) !important;
+  box-shadow: none !important;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  min-height: 36px;
+  padding-inline: 14px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.workspace .primary { background: var(--brand) !important; color: #fff !important; border: 1px solid var(--brand) !important; }
+.workspace .primary:hover { background: var(--brand-hover) !important; }
+.workspace .primary:active { background: var(--brand-pressed) !important; }
+.workspace .secondary { background: var(--surface) !important; color: var(--text-primary) !important; border: 1px solid var(--control-border) !important; }
+.workspace .secondary:hover { background: var(--surface-hover) !important; }
+
+/* Status labels: a dot and text, not a candy pill. */
+.workspace .application-status {
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.workspace .application-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+.workspace .application-status[data-status="OFFER"]::before,
+.workspace .application-status[data-status="APPLIED"]::before { background: var(--success); }
+.workspace .application-status[data-status="REJECTED"]::before { background: var(--danger); }
+.workspace .application-status[data-status="WITHDRAWN"]::before { background: var(--text-muted); }
+
+/* Disclosures: quiet text rows. */
+.workspace details > summary { cursor: pointer; font-weight: 500; color: var(--text-secondary); }
+.workspace details > summary:hover { color: var(--text-primary); }
+
+/* Inputs: same radius as buttons, visible but calm. */
+.workspace input:not([type="checkbox"]):not([type="radio"]),
+.workspace select,
+.workspace textarea { border-radius: var(--r-control) !important; border-color: var(--control-border); box-shadow: none !important; }
+.workspace input:focus-visible, .workspace select:focus-visible, .workspace textarea:focus-visible,
+.workspace .primary:focus-visible, .workspace .secondary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Tags and chips: flat, small. */
+.workspace .job-tag, .workspace [class*="chip"], .workspace [class*="-tag"] { border-radius: 5px !important; box-shadow: none !important; }
+
+/* Sidebar: calmer active state. */
+.workspace .workspace-nav a[aria-current="page"] { font-weight: 600; }
+
+/* Muted helper text: smaller, never louder than content. */
+.workspace .muted { color: var(--text-muted); font-size: 0.875rem; }
+
+/* Site icons: centred at a readable size on a white tile. */
+.workspace .company-logo--site { background: #fff; display: inline-grid; place-items: center; }
+.workspace .company-logo--site img { width: 60%; height: 60%; object-fit: contain; }
+
+/* Home title is a page heading, not a card. */
+.workspace .auth-card.home-welcome { background: none !important; border: 0 !important; padding: 0 !important; margin: 0 0 8px; min-height: 0; }
+.workspace .home-welcome h1 { margin: 0; }

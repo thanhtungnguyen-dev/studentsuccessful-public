@@ -1,0 +1,144 @@
+/*
+ * StudentSuccessful motion system (loaded last).
+ *
+ * Operate-mode ladder: hover/tab ≤150 ms, menus and popovers 180 ms from their trigger,
+ * dialogs and routes 240–280 ms, one easing curve, no bounce. Only opacity and transform
+ * animate. Content is never hidden before animation runs (entrances start from visible-ish
+ * states or use `backwards` fill), and `prefers-reduced-motion` removes all of it.
+ */
+:root {
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --dur-quick: 140ms;
+  --dur-menu: 180ms;
+  --dur-panel: 240ms;
+  --dur-route: 280ms;
+  --motion-ease: var(--ease-ui);
+}
+
+@keyframes ss-route-in { from { opacity: .6; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ss-rise-in { from { opacity: 0; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ss-pop-in { from { opacity: 0; transform: translate3d(0, -4px, 0) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ss-dialog-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes ss-sheet-in { from { opacity: .4; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ss-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ss-detail-in { from { opacity: 0; transform: translate3d(8px, 0, 0); } to { opacity: 1; transform: none; } }
+
+/* 1. Route changes: every page's own <main> enters on navigation; the shell stays still. */
+.workspace-content > main { animation: ss-route-in var(--dur-route) var(--ease-ui); }
+
+/* 2. Hover, press and selection feedback on every control. */
+.workspace :where(a, button, summary, [role="tab"], .job-card, .ui-card, .application-card, input, select, textarea) {
+  transition-property: background-color, border-color, color, opacity, transform, box-shadow;
+  transition-duration: var(--dur-quick);
+  transition-timing-function: var(--ease-ui);
+}
+.workspace :where(button, a.primary, a.secondary, [role="tab"]):active:not(:disabled) { transform: scale(.97); }
+
+/* 3. Menus, popovers and filter panels open from their trigger. */
+.workspace :where(.account-menu, [role="menu"], [role="listbox"], .job-filter-panel:not([hidden]), .navigation-popover) {
+  transform-origin: top left;
+  animation: ss-pop-in var(--dur-menu) var(--ease-ui);
+}
+.desktop-sidebar .account-menu { transform-origin: bottom left; }
+
+/* 4. Dialogs and the mobile navigation sheet. */
+dialog[open] { animation: ss-dialog-in var(--dur-panel) var(--ease-ui); }
+dialog.navigation-sheet[open] { animation: ss-sheet-in var(--dur-route) var(--ease-ui); }
+dialog[open]::backdrop { animation: ss-fade-in var(--dur-panel) var(--ease-ui); }
+
+/* 5. Disclosures: content rises in, chevrons turn. */
+.workspace details[open] > :not(summary) { animation: ss-rise-in var(--dur-panel) var(--ease-ui); }
+.workspace details > summary svg { transition: transform var(--dur-menu) var(--ease-ui); }
+.workspace details[open] > summary svg:last-child { transform: rotate(180deg); }
+
+/* 6. Messages: saved, refused, loading results. */
+.workspace :where([role="status"], [role="alert"], .auth-error, .application-saved) { animation: ss-rise-in var(--dur-menu) var(--ease-ui); }
+
+/* 7. Signature moment: the job detail cross-fades in from the list side on each selection. */
+.jobs-shell .job-detail { animation: ss-detail-in var(--dur-panel) var(--ease-ui); }
+
+/* 8. One orchestrated load: the first job results settle in, 30 ms apart (8 items max). */
+.jobs-shell .job-card { animation: ss-rise-in var(--dur-panel) var(--ease-ui) backwards; }
+.jobs-shell li:nth-child(2) > .job-card, .jobs-shell .job-card:nth-child(2) { animation-delay: 30ms; }
+.jobs-shell li:nth-child(3) > .job-card, .jobs-shell .job-card:nth-child(3) { animation-delay: 60ms; }
+.jobs-shell li:nth-child(4) > .job-card, .jobs-shell .job-card:nth-child(4) { animation-delay: 90ms; }
+.jobs-shell li:nth-child(5) > .job-card, .jobs-shell .job-card:nth-child(5) { animation-delay: 120ms; }
+.jobs-shell li:nth-child(6) > .job-card, .jobs-shell .job-card:nth-child(6) { animation-delay: 150ms; }
+.jobs-shell li:nth-child(7) > .job-card, .jobs-shell .job-card:nth-child(7) { animation-delay: 180ms; }
+.jobs-shell li:nth-child(n+8) > .job-card, .jobs-shell .job-card:nth-child(n+8) { animation-delay: 210ms; }
+
+/* 9. Cards respond to hover with a surface step, never a jump. */
+.workspace :where(.ui-card, .application-card, .job-card):hover { border-color: var(--control-border); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .workspace :where(button, a, [role="tab"]):active { transform: none !important; }
+}
+
+/* ---------------------------------------------------------------------------------------
+ * Sliding states: the selection glides, buttons fill with a slide, groups open smoothly.
+ * ------------------------------------------------------------------------------------- */
+
+/* Selected item highlight glides between items (nav, tabs, filters). */
+.has-sliding-indicator { position: relative; isolation: isolate; }
+.sliding-indicator {
+  position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none;
+  border-radius: 8px; background: var(--brand-soft); opacity: 0;
+}
+.sliding-indicator[data-tone="solid"] { background: var(--brand); }
+.sliding-indicator[data-ready="true"] {
+  transition: transform var(--dur-route) var(--ease-ui), width var(--dur-route) var(--ease-ui),
+              height var(--dur-route) var(--ease-ui), opacity var(--dur-quick) var(--ease-ui);
+}
+/* The pill now carries the selected background; items keep only their text color. */
+.workspace .has-sliding-indicator > [aria-current="page"],
+.workspace .has-sliding-indicator > [aria-pressed="true"],
+.jobs-shell .job-feed-tabs.has-sliding-indicator > button[aria-pressed="true"],
+.application-filters.has-sliding-indicator > button[aria-pressed="true"] {
+  background: transparent; box-shadow: none; border-color: transparent;
+}
+.application-filters.has-sliding-indicator > button[aria-pressed="true"] { color: #fff; }
+.workspace .has-sliding-indicator > a[aria-current="page"] { color: var(--brand-pressed); }
+
+/* Older layers style the active nav link more specifically; the pill wins here. */
+.workspace .workspace-nav .nav-group.has-sliding-indicator > a[aria-current="page"],
+.workspace .desktop-sidebar .workspace-nav .nav-group.has-sliding-indicator > a[aria-current="page"] {
+  background: transparent; box-shadow: none; color: var(--brand-pressed);
+}
+/* Items inside a sliding group never paint their own hover fill over the pill. */
+.workspace .has-sliding-indicator > :is(button.secondary, button, a):hover:not(:disabled) { background: transparent; }
+
+/* Buttons: the hover color slides in from the left instead of switching instantly. */
+.workspace :is(button.primary, a.primary, button.secondary, a.secondary) {
+  position: relative; isolation: isolate; overflow: hidden;
+}
+.workspace :is(button.primary, a.primary, button.secondary, a.secondary)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--dur-panel) var(--ease-ui);
+}
+.workspace :is(button.primary, a.primary)::before { background: var(--brand-hover); }
+.workspace :is(button.secondary, a.secondary)::before { background: var(--surface-hover); }
+.workspace :is(button.primary, a.primary, button.secondary, a.secondary):hover:not(:disabled)::before { transform: scaleX(1); }
+.workspace :is(button.primary, a.primary):hover:not(:disabled) { background: var(--brand); }
+.workspace :is(button.secondary, a.secondary):hover:not(:disabled) { background: var(--surface); }
+/* Tabs and filters use the gliding pill instead. */
+.has-sliding-indicator > :is(button, a)::before { display: none; }
+
+/* Collapsible groups open and close smoothly (Chromium); others open instantly. */
+:root { interpolate-size: allow-keywords; }
+.workspace details::details-content {
+  block-size: 0; overflow-y: clip;
+  transition: block-size var(--dur-route) var(--ease-ui), content-visibility var(--dur-route) allow-discrete;
+}
+.workspace details[open]::details-content { block-size: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sliding-indicator, .workspace details::details-content { transition: none !important; }
+  .workspace :is(button.primary, a.primary, button.secondary, a.secondary)::before { transition: none !important; }
+}
+
+/* Segmented tabs: a white pill gliding on a sunken track reads clearly. */
+.jobs-shell .job-feed-tabs.has-sliding-indicator { background: var(--surface-sunken); }
+.jobs-shell .job-feed-tabs .sliding-indicator { background: var(--surface); box-shadow: var(--shadow-xs), 0 0 0 1px var(--border-subtle); }
+.jobs-shell .job-feed-tabs.has-sliding-indicator > button[aria-pressed="true"] { color: var(--text-primary); }

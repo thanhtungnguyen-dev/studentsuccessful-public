@@ -1,0 +1,269 @@
+/* Focused usability improvements. Keeps existing visual identity and layout. */
+.workspace .workspace-nav-refined a {
+  min-height: 44px;
+  font-size: 14px;
+}
+.workspace .workspace-nav-refined .nav-caption,
+.workspace .nav-section-trigger {
+  color: #536178;
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.workspace .nav-section-trigger { min-height: 44px; }
+.workspace .page-header .muted {
+  color: #4a5870;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 66ch;
+}
+.workspace .candidate-field-list dt {
+  color: #59677e;
+  font-size: 12px;
+}
+.workspace .candidate-field-list dd { font-size: 14px; }
+.workspace .candidate-section-heading p,
+.workspace .candidate-record-list p {
+  color: #59677e;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.workspace .candidate-edit-link,
+.workspace .candidate-show-more,
+.workspace .candidate-list-more { font-size: 13px; }
+.workspace .candidate-show-more {
+  min-height: 42px;
+  padding-block: 10px;
+}
+.workspace .candidate-skill-chip { font-size: 13px; }
+.workspace .candidate-skill-search input {
+  min-height: 44px;
+  font-size: 14px;
+}
+.workspace .jobs-shell .job-result-company { font-size: 13px; }
+.workspace .jobs-shell .job-result-meta { font-size: 13px; color: #4e5d73; }
+.workspace .jobs-shell .job-result-select strong { font-size: 15px; line-height: 1.45; }
+.workspace .jobs-shell .job-detail-subtitle { font-size: 13px; color: #4e5d73; }
+.workspace .jobs-shell .job-detail-tags span { font-size: 12px; }
+
+.workspace .jobs-shell .job-detail .job-actions { flex-wrap: wrap; }
+.workspace .jobs-shell .job-detail :where(p, li) { line-height: 1.65; }
+.workspace .jobs-shell .job-detail a,
+.workspace .jobs-shell .job-detail button { min-height: 44px; }
+.workspace :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  font-size: 14px;
+  min-height: 44px;
+}
+.workspace :where(a, button, input, textarea, select, summary):focus-visible,
+.ssi-page :where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+.workspace .auth-error, .auth-layout .auth-error { line-height: 1.55; }
+.workspace :where(h1,h2,h3), .ssi-page :where(h1,h2,h3) { overflow-wrap: break-word; }
+@media (max-width: 720px) {
+  .workspace .workspace-content { padding-inline: 16px; }
+  .workspace .candidate-top-grid,
+  .workspace .candidate-record-grid { grid-template-columns: minmax(0, 1fr); }
+  .workspace .candidate-panel { padding: 18px; }
+  .workspace .candidate-field-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+}
+@media (max-width: 390px) {
+  .workspace .candidate-field-list, .workspace .job-detail-facts { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace :where(.ui-card, .auth-card, .application-card) { scroll-behavior: auto; }
+}
+
+/* Keep the small personal-information card from stretching to the height of the skill browser. */
+.workspace .candidate-top-grid > .candidate-personal-panel { align-self: start; }
+.workspace .candidate-skill-chip { min-height: 38px; }
+.workspace .candidate-show-more { min-height: 44px; }
+
+/* Clear action hierarchy and readable workspace metadata. */
+.workspace .workspace-metric-hint,
+.workspace .job-freshness,
+.workspace .application-card dt,
+.workspace .candidate-grid dt,
+.workspace .candidate-grid .candidate-sources li,
+.workspace .resume-version .muted,
+.workspace .job-detail-facts span { color: #536079; font-size: 12px; }
+.workspace .nav-caption { color: #4e5870; font-size: 12px; }
+.workspace .workspace-nav a { font-size: 14px; min-height: 44px; }
+.workspace .application-card dd, .workspace .candidate-grid dd { font-size: 14px; }
+.workspace .job-detail .job-description,
+.workspace .job-detail .job-requirements li { font-size: 14px; line-height: 1.65; }
+.workspace .job-result-labels > span { font-size: 12px; }
+.workspace .application-disclosure summary { font-size: 14px; min-height: 44px; }
+.workspace .application-status-save { white-space: nowrap; }
+.workspace .job-insights { margin-top: 24px; padding-top: 21px; border-top: 1px solid #e6eaf3; }
+.workspace .job-insights-heading h3 { margin: 0 0 5px; font-size: 18px; }
+.workspace .job-insights-heading p { margin: 0 0 15px; color: #52617a; font-size: 14px; line-height: 1.55; }
+.workspace .job-detail-links-primary { display: flex; flex-wrap: wrap; gap: 9px; }
+.workspace .job-advanced-analysis { margin-top: 16px; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0 15px; }
+.workspace .job-advanced-analysis summary { cursor: pointer; padding: 15px 0; min-height: 48px; font-size: 14px; font-weight: 600; color: var(--brand); }
+.workspace .job-advanced-analysis > p { font-size: 13px; margin: 0 0 10px; }
+.workspace .job-advanced-analysis .job-detail-links { padding-bottom: 17px; }
+.workspace .project-external-links { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0; }
+@media (max-width: 600px) {
+  .workspace .workspace-metric-hint, .workspace .workspace-metric-head { font-size: 12px; }
+  .workspace .job-detail-links-primary > a { flex: 1 1 170px; }
+  .workspace .application-actions { gap: 10px; }
+}
+
+/* Analysis flow: five related views, one job. Scrollable on narrow screens. */
+.workspace .role-analysis-nav { margin: 6px 0 22px; max-width: 100%; }
+.workspace .role-analysis-nav-label { display: block; margin-bottom: 10px; color: #4b5563; font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+.workspace .role-analysis-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 13px; padding: 6px; }
+.workspace .role-analysis-step { display: inline-flex; align-items: center; justify-content: center; color: #374151; text-decoration: none; font-size: 13px; font-weight: 600; min-height: 41px; padding: 9px 12px; border-radius: 9px; white-space: nowrap; transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.workspace .role-analysis-step:hover { background: var(--brand-soft); color: var(--brand-hover); }
+.workspace .role-analysis-step[aria-current="page"] { background: var(--brand); color: #fff; box-shadow: 0 4px 10px rgb(31 111 95 / 0.22); }
+@media (max-width: 700px) {
+  .workspace .role-analysis-steps { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .workspace .role-analysis-step { flex: 0 0 auto; font-size: 12px; }
+}
+
+/* Resume management: one primary action per collection/version; advanced actions disclosed on demand. */
+.workspace .resume-more-menu { display: inline-block; position: relative; }
+.workspace .resume-more-menu > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 13px; border: 1px solid #d1d5db; border-radius: 9px; background: #fff; color: #374151; cursor: pointer; font-size: 13px; font-weight: 600; list-style: none; }
+.workspace .resume-more-menu > summary::-webkit-details-marker { display:none; }
+.workspace .resume-more-menu > summary::after { content: "⌄"; margin-left: 10px; }
+.workspace .resume-more-menu[open] > summary { border-color: var(--border-hover); color: var(--brand-hover); }
+.workspace .resume-more-menu-actions { display: flex; flex-wrap: wrap; gap: 9px; padding-top: 10px; }
+.workspace .resume-version-actions { align-items: center; }
+.workspace .resume-version-actions .resume-more-menu { flex: 0 0 auto; }
+
+/* Dense evidence is present on request, without overwhelming every analysis card. */
+.workspace .analysis-source-disclosure { margin-top: 12px; border-top: 1px solid #f3f4f6; }
+.workspace .analysis-source-disclosure summary { display: flex; align-items: center; min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--brand); font-size: 13px; font-weight: 600; }
+.workspace .analysis-source-disclosure[open] { padding-bottom: 12px; }
+.workspace .analysis-source-disclosure > p,
+.workspace .analysis-source-disclosure li { font-size: 13px; line-height: 1.6; }
+
+/* Portfolio actions should not repeat long project titles within each button. */
+.workspace .project-external-links + .auth-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:17px; }
+.workspace .project-external-links + .auth-actions button { min-height:44px; }
+.workspace .project-external-links + .auth-actions button[aria-label^="Delete"] { color:#8a3542; }
+
+/* Mobile job filtering — prioritize results, reveal advanced controls when asked. */
+.workspace .job-mobile-filter-toggle { display:none; }
+@media (max-width: 670px) {
+  .workspace .job-mobile-filter-toggle { display:inline-flex; align-items:center; justify-content:space-between; gap:20px; min-height:44px; margin-top:10px; padding:10px 14px; font-size:14px; border:1px solid #d1d5db; border-radius:10px; background:#fff; color:var(--brand-hover); font-weight:600; }
+  .workspace .job-discovery-controls .job-filter-toolbar:not(.filters-open) { display:none; }
+  .workspace .job-discovery-controls .job-filter-toolbar.filters-open { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px; }
+  .workspace .job-discovery-controls .job-filter-popover { min-width:0; }
+  .workspace .job-discovery-controls .job-filter-trigger { width:100%; justify-content:space-between; min-height:44px; }
+  .workspace .job-discovery-controls .job-filter-actions { grid-column:1/-1; display:flex; gap:8px; flex-wrap:wrap; }
+  .workspace .job-discovery-controls .job-filter-actions button { min-height:44px; }
+  .workspace .job-discovery-controls .job-filter-help { display:none; }
+  .workspace .application-filters { display:flex; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; white-space:nowrap; gap:5px; padding-bottom:7px; }
+  .workspace .application-filters button { flex:0 0 auto; min-height:44px; }
+}
+
+/* Applications: accessible search and clear result feedback. */
+.workspace .applications-search-bar {
+  display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px 16px;
+  margin: 14px 0 20px;
+}
+.workspace .applications-search-bar > label {
+  font-size: 13px; color: #38445e; font-weight: 700; width: 100%; margin: 0;
+}
+.workspace .applications-search-field { width: min(100%, 410px); }
+.workspace .applications-search-field input {
+  width: 100%; min-height: 44px; border-radius: 11px; background: white;
+  border: 1px solid #d1d5db; padding: 10px 14px;
+  font-size: 14px; color: #111827;
+}
+.workspace .applications-search-field input:focus-visible {
+  outline: 3px solid var(--brand); outline-offset: 2px;
+}
+.workspace .applications-result-count { font-size: 12px; color: #4b5563; padding-bottom: 12px; }
+.workspace .applications-search-empty { padding: 25px; }
+@media (max-width: 600px) {
+  .workspace .applications-search-bar { gap: 7px; }
+  .workspace .applications-search-field { width: 100%; }
+  .workspace .applications-result-count { padding-bottom: 0; }
+}
+
+/* Search bars with visually suppressed native focus receive a visible container ring. */
+.workspace .skill-choices-search:focus-within,
+.workspace .candidate-skill-search:focus-within {
+  outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 10px;
+}
+
+/* Save feedback and search for larger portfolios. */
+.workspace .application-saved { color: #166347; background: #eaf9f0; border: 1px solid #b9e5cb; padding: 12px 16px; border-radius: 10px; font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
+.workspace .project-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 0 14px; }
+.workspace .project-search label { flex: 0 0 100%; color: #111827; font-weight: 600; font-size: 14px; }
+.workspace .project-search input { flex: 1 1 310px; max-width: 550px; min-height: 44px; }
+.workspace .project-search span { color: #4b5563; font-size: 13px; }
+.workspace .education-list > article.dashboard-card > h2 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; line-height: 1.35; overflow-wrap: anywhere; color: #111827; }
+.workspace .education-list > article.dashboard-card .project-description { max-width: 90ch; font-size: 14px; line-height: 1.65; color: #4b5563; white-space: pre-wrap; }
+.workspace .education-list > article.dashboard-card > h3 { font-size: 13px; color: #4b5563; font-weight: 600; letter-spacing: .01em; }
+.workspace .education-list > article.dashboard-card .project-external-links a { min-height: 42px; font-weight: 600; }
+.workspace .education-list > article.dashboard-card .auth-actions button:last-child { color: #8e3440; }
+@media (max-width: 600px) { .workspace .project-search input { flex-basis: 100%; } }
+
+/* All application stages stay visible at mobile widths, without sideways-only navigation. */
+@media (max-width: 600px) {
+  .workspace .application-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    overflow: visible;
+    white-space: normal;
+    padding: 6px;
+  }
+  .workspace .application-filters button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 4px;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+  }
+}
+
+/* Project portfolio: clear hierarchy, balanced cards and responsive layout. */
+.workspace .portfolio-content .project-gallery {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 18px; align-items: stretch;
+}
+.workspace .project-gallery-card {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  height: 100%; padding: 24px;
+}
+.workspace .project-gallery-card h2 { font-size: 18px; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; margin: 0; color: #111827; }
+.workspace .project-gallery-card h3 { margin: 2px 0 0; font-size: 13px; color: #4b5563; font-weight: 600; }
+.workspace .project-gallery-card .project-description {
+  margin: 0; font-size: 14px; line-height: 1.65; color: #46536c; overflow-wrap: anywhere;
+}
+.workspace .project-gallery-card .project-external-links { margin: auto 0 0; padding-top: 8px; }
+.workspace .project-gallery-card .auth-actions { margin-top: 0; }
+.workspace .project-gallery-card .auth-actions button[aria-label^="Delete"] { color: #8a3542; }
+@media (max-width: 990px) {
+  .workspace .portfolio-content .project-gallery { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .workspace .project-gallery-card { padding: 18px; }
+}
+
+/* Requirement categories remain visible as counts while empty panels are omitted. */
+.workspace .analysis-overview { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0 17px; }
+.workspace .analysis-overview span { display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #dce3ee; color:#4f5f79; border-radius:10px; padding:9px 12px; font-size:13px; line-height:1.45; }
+.workspace .analysis-overview strong { font-size:15px; color:#202b45; font-variant-numeric:tabular-nums; }
+.workspace .analysis-zero { color:#58677d; font-size:14px; padding:20px; border:1px solid #e0e6f0; border-radius:12px; background:#fff; }
+.workspace :where(.fit-layout,.alignment-layout,.gap-layout) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; }
+.workspace :where(.fit-layout,.alignment-layout,.gap-layout) > :only-child { grid-column:1/-1; max-width:850px; width:100%; }
+@media(max-width:850px) { .workspace :where(.fit-layout,.alignment-layout,.gap-layout) { grid-template-columns:minmax(0,1fr); } }
+
+/* Keep status badges compact within the single-column mobile card header. */
+@media (max-width: 600px) {
+  .workspace .application-card > header .application-status {
+    justify-self: start;
+    width: max-content;
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,40 @@
+/* Progressive enhancement: no initial opacity:0 or hidden content. */
+@keyframes page-entry {
+  from { opacity: .72; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes reveal-entry {
+  from { opacity: 0; transform: translate3d(0, var(--reveal-distance, 10px), 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.reveal[data-direction="down"] { --reveal-distance: -10px; }
+.reveal[data-direction="none"] { --reveal-distance: 0px; }
+.reveal.is-revealed { animation: reveal-entry 420ms var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) var(--reveal-delay, 0ms) backwards; }
+
+/* Consistent iOS tactile motion & transitions across workspace and auth views. */
+:where(.workspace, .auth-layout, .ss-demo-shell) :where(a, button, summary, input, select, textarea) {
+  transition:
+    transform var(--motion-press, 110ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--motion-hover, 220ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--motion-hover, 220ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    color var(--motion-hover, 220ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--motion-emphasis, 260ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity var(--motion-hover, 220ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+:where(.workspace, .auth-layout, .ss-demo-shell) :where(button, a.primary, a.secondary, a.ghost-button, .workspace-nav .nav-group a, .application-filters button):active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+:where(.workspace, .auth-layout) :where(.ui-card, .application-card, .workspace-metric, .job-row, .focus-primary, .focus-activity, .focus-stage) {
+  transition:
+    transform var(--motion-emphasis, 260ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--motion-hover, 220ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--motion-hover, 220ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--motion-emphasis, 260ms) var(--ios-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+ .reveal, .workspace-content > main { transform: none !important; }
+}
