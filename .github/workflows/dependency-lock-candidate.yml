@@ -1,0 +1,45 @@
+name: Dependency lock candidate
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dependency-lock-candidate.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Resolve compatible security patches
+        run: |
+          npm install --package-lock-only --ignore-scripts --save-exact next@15.5.29
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact @next/eslint-plugin-next@15.5.29 eslint@10.16.0 typescript-eslint@8.74.0 vitest@5.0.3
+          npm audit fix --package-lock-only --ignore-scripts || true
+      - name: Report candidate audit
+        run: npm audit --json --audit-level=high
+        continue-on-error: true
+      - name: Print public lock candidate for review
+        if: ${{ !cancelled() }}
+        run: |
+          node - <<'NODE'
+          const fs = require("fs");
+          for (const [kind, name] of [["MANIFEST", "package.json"], ["LOCK", "package-lock.json"]]) {
+            const data = fs.readFileSync(name).toString("base64");
+            console.log("PORTFOLIO_" + kind + "_SIZE:" + data.length);
+            for (let i = 0; i < data.length; i += 1800)
+              console.log("PORTFOLIO_" + kind + "_CHUNK:" + data.slice(i, i + 1800));
+          }
+          NODE
