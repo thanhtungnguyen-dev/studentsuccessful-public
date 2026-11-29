@@ -1,0 +1,188 @@
+/*
+ * StudentSuccessful design system: the single source of color truth, loaded last.
+ *
+ * Direction: an engineer's field notebook in a boreal forest. Graphite ink on soft
+ * paper-white, one pine accent used rarely (primary action, current place, verified state).
+ * Dashboards stay near-neutral so hours of work stay calm. No hue gradients, no glows.
+ * Every text/background pair below meets WCAG 2.2 AA (4.5:1) on its intended surface.
+ */
+:root,
+.workspace,
+.ss-demo-shell {
+  /* Neutrals: graphite, a breath warm. */
+  --canvas: #f6f6f3;
+  --surface: #ffffff;
+  --surface-subtle: #f7f7f4;
+  --surface-hover: #efefea;
+  --surface-preview: #f7f7f4;
+  --surface-sunken: #f1f1ec;
+  --border-subtle: #e4e4de;
+  --control-border: #d3d4cd;
+  --text-primary: #1b1d1c;   /* 16.6:1 on surface */
+  --text-secondary: #474c49; /* 9.0:1 */
+  --text-muted: #686d6a;     /* 5.3:1 */
+
+  /* Accent: pine. */
+  --brand: #1f6f5f;          /* 6.0:1 on white; white text on it 6.0:1 */
+  --brand-hover: #195d50;
+  --brand-pressed: #134a40;
+  --brand-ink: #123a32;      /* deep surface for the one focal card */
+  --brand-soft: #ebf4f1;
+  --brand-soft-strong: #d6e9e2;
+  --border-hover: #b5d3c9;
+  --surface-brand: #eef5f2;
+  --focus-ring: #1f6f5f;
+
+  /* Semantic, toned into the palette. */
+  --success: #1e7a46;
+  --success-soft: #edf6f0;
+  --warning: #9a560a;
+  --warning-soft: #fbf3e6;
+  --danger: #b3261e;
+  --danger-soft: #fbefed;
+  --information: #255a9e;
+  --information-soft: #edf2f9;
+
+  --shadow-xs: 0 1px 2px rgb(27 29 28 / .05);
+  --shadow-sm: 0 4px 14px rgb(27 29 28 / .06);
+  --shadow-overlay: 0 18px 44px rgb(27 29 28 / .16);
+
+  /* Aliases used by older layers. */
+  --ux-text: var(--text-primary);
+  --ux-soft: var(--canvas);
+  --ux-accent: var(--brand);
+  --ux-outline: var(--border-subtle);
+}
+
+.workspace,
+.ss-demo-shell { background: var(--canvas); color: var(--text-primary); }
+
+/* Quiet chrome: sentence case, no tracking, hierarchy by size and color. */
+.workspace .eyebrow,
+.workspace .dashboard-shell .eyebrow,
+.workspace .focus-eyebrow,
+.workspace .focus-overline,
+.auth-layout .eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.workspace .focus-overline { color: rgb(255 255 255 / .72); }
+.workspace .nav-caption,
+.workspace .nav-section-trigger,
+.workspace details.nav-section > summary {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Navigation: current place is a surface step + pine text, never a glow. */
+.workspace .workspace-nav a[aria-current="page"],
+.workspace .desktop-sidebar .workspace-nav a[aria-current="page"] {
+  background: var(--brand-soft);
+  color: var(--brand-pressed);
+  box-shadow: none;
+  border-color: transparent;
+}
+
+/* Actions. */
+.workspace :where(button.primary, a.primary, .primary) {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  box-shadow: none;
+}
+.workspace :where(button.primary, a.primary, .primary):hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
+.workspace :where(button.primary, a.primary, .primary):active:not(:disabled) { background: var(--brand-pressed); }
+.workspace a:not([class]) { color: var(--brand); text-underline-offset: 3px; }
+
+/* Focus is always visible and on-palette. */
+.workspace :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
+.auth-layout :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* The one focal card ("Your next move"): solid deep pine, no hue gradient. */
+.workspace .focus-primary {
+  background: var(--brand-ink);
+  border-color: var(--brand-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Flat wordmark replaces the glossy raster logo in the app shell. */
+.workspace-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+.workspace-brand .brand-glyph {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  background: var(--brand); color: #fff; flex: none;
+}
+.workspace-brand .brand-word { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+
+/* Selected job row: a surface step and a pine edge. */
+.jobs-shell .job-card[data-selected="true"] { background: var(--surface-brand); border-left-color: var(--brand); }
+
+/* Status chips: toned semantic colors. */
+.workspace :where(.status-applied, [data-status="APPLIED"]) { background: var(--brand-soft); color: var(--brand-pressed); }
+.workspace :where(.status-interview, [data-status="INTERVIEW"]) { background: var(--warning-soft); color: var(--warning); }
+.workspace :where(.status-offer, [data-status="OFFER"]) { background: var(--success-soft); color: var(--success); }
+.workspace :where(.status-rejected, [data-status="REJECTED"]) { background: var(--surface-sunken); color: var(--text-muted); }
+
+/* Numbers line up. */
+.workspace :where(.workspace-metric strong, .metric-value, td, .tabular) { font-variant-numeric: tabular-nums; }
+
+/* Link your AI: a readable instruction box and a clear copy action. */
+.link-ai-card { display: grid; gap: 12px; }
+.link-ai-card ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.link-ai-card select { max-width: 240px; }
+.link-ai-card textarea { width: 100%; min-height: 140px; resize: vertical; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Consolas, monospace); font-size: 13px; line-height: 1.55; }
+.link-ai-card .primary { justify-self: start; }
+
+/* Profile updates from your AI: a compact review list above the counts. */
+.profile-updates { display: grid; gap: 12px; margin-bottom: 16px; }
+.profile-updates-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.profile-updates-head h2 { margin: 0; font-size: 16px; }
+.profile-updates-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.profile-updates-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 10px; }
+.profile-updates-list p { margin: 2px 0 0; }
+.profile-updates-actions { display: flex; gap: 8px; }
+
+/* Interview progress on each tracked application: the pine fill slides to the furthest stage. */
+.stage-timeline { margin: 4px 0 12px; }
+.stage-timeline-loading { height: 56px; border-radius: 10px; background: var(--surface-subtle); }
+.stage-track { position: relative; padding-top: 4px; }
+.stage-track::before,
+.stage-track-fill {
+  content: ""; position: absolute; top: 13px; height: 2px; border-radius: 2px;
+  left: calc(50% / var(--stage-count, 4)); right: calc(50% / var(--stage-count, 4));
+}
+.stage-track::before { background: var(--border-subtle); }
+.stage-track-fill {
+  background: var(--brand); transform-origin: left center;
+  transform: scaleX(var(--stage-progress, 0));
+  transition: transform 520ms var(--ease-ui, cubic-bezier(0.2, 0, 0, 1));
+}
+.stage-track ol { position: relative; display: grid; grid-template-columns: repeat(var(--stage-count, 4), minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.stage-step {
+  display: grid; justify-items: center; gap: 6px; width: 100%; padding: 2px 2px 6px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--text-muted); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.stage-step:hover { color: var(--text-primary); background: var(--surface-subtle); }
+.stage-dot {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--control-border);
+  transition: background-color 240ms var(--ease-ui), border-color 240ms var(--ease-ui), transform 240ms var(--ease-ui);
+}
+.stage-step[data-reached="true"] { color: var(--text-secondary); }
+.stage-step[data-reached="true"] .stage-dot { background: var(--brand); border-color: var(--brand); }
+.stage-step[aria-pressed="true"] { color: var(--brand-pressed); }
+.stage-step[aria-pressed="true"] .stage-dot { transform: scale(1.25); box-shadow: 0 0 0 4px var(--brand-soft); }
+.stage-label { text-align: center; line-height: 1.25; }
+.stage-rejection { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+.stage-detail { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface-subtle); font-size: 13px; animation: ss-rise-in var(--dur-menu, 180ms) var(--ease-ui, ease-out); }
+.stage-detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.stage-detail p { margin: 2px 0 0; }
+@media (max-width: 480px) { .stage-label { font-size: 11px; } }

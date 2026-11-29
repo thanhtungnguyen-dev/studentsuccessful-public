@@ -1,0 +1,191 @@
+/*
+ * Inner pages polish (loaded last). Same quiet language as the landing: serif page
+ * titles, pine accents, one entrance per route, motion only where something changes.
+ */
+
+/* Page header: the title settles first, the description follows 60 ms later. */
+.workspace-content > main .page-header h1 { text-wrap: balance; letter-spacing: -0.03em; }
+.workspace-content > main .page-header p { text-wrap: pretty; max-width: 68ch; }
+@keyframes ss-header-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.workspace-content > main .page-header :is(h1, p) { animation: ss-header-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.workspace-content > main .page-header p { animation-delay: 60ms; }
+
+/* Cards answer hover with a 1px lift and a softer shadow, never a jump. */
+.workspace :where(.application-card, .job-card, .ui-card) {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+}
+@media (hover: hover) {
+  .workspace :where(.application-card, .ui-card):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px -18px rgb(15 46 39 / 0.35);
+  }
+}
+
+/* Demo automation explanation. */
+.demo-automation h2 { font-family: var(--ss-type-serif, var(--font-ssi-tinos), Georgia, serif); font-weight: 400; font-size: 26px; letter-spacing: -0.02em; }
+.demo-automation-steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; position: relative; }
+.demo-automation-steps::before { content: ""; position: absolute; left: 15px; top: 16px; bottom: 16px; width: 1px; background: var(--border-subtle); }
+.demo-automation-steps li { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start; }
+.demo-automation-steps li > span {
+  position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border-hover); color: var(--brand); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.demo-automation-steps strong { display: block; color: var(--text-primary); }
+.demo-automation-steps p { margin: 2px 0 0; color: var(--text-secondary); max-width: 62ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content > main .page-header :is(h1, p) { animation: none; }
+  .workspace :where(.application-card, .job-card, .ui-card) { transition: none; }
+  .workspace :where(.application-card, .ui-card):hover { transform: none; }
+}
+
+/* Jobs: short facts as tags; the long description stays collapsed. */
+.job-detail-tags span[data-kind="pay"],
+.job-result-labels span[data-kind="pay"] { background: var(--brand-soft); color: var(--brand-pressed); border-color: var(--border-hover); font-weight: 650; }
+.job-detail-tags span[data-kind="term"],
+.job-result-labels span[data-kind="term"] { font-variant-numeric: tabular-nums; }
+.job-detail-meta { margin: 6px 0 0; font-size: 13px; }
+.job-tag-group { margin-top: 18px; }
+.job-tag-group h3 { font-size: 13px; font-weight: 650; color: var(--text-secondary); margin: 0 0 8px; }
+.job-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.job-tags li {
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; line-height: 1.4;
+  background: var(--surface-subtle); border: 1px solid var(--border-subtle); color: var(--text-primary);
+}
+.job-tags li[data-tone="preferred"] { background: transparent; border-style: dashed; color: var(--text-secondary); }
+.job-full-description { margin-top: 18px; border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+.job-full-description > summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--brand); width: fit-content; }
+.job-full-description .job-description { margin-top: 10px; max-width: 70ch; color: var(--text-secondary); line-height: 1.65; white-space: pre-line; }
+.job-full-description .job-verification { font-size: 12.5px; }
+/* Older detail styles add list bullets and separators; tags never show them. */
+.job-detail .job-tags { list-style: none; padding-left: 0; }
+.job-detail .job-tags li { list-style: none; display: inline-flex; align-items: center; }
+.job-detail .job-tags li::before, .job-detail .job-tags li::after { content: none !important; display: none !important; }
+/* Home: automation readiness. Blocking steps first catch the eye; done steps stay quiet. */
+.automation-readiness .readiness-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.automation-readiness h2 { margin: 0; font-family: var(--ss-type-serif, var(--font-ssi-tinos), Georgia, serif); font-weight: 400; font-size: 24px; letter-spacing: -0.02em; }
+.automation-readiness .readiness-head p { margin: 4px 0 0; }
+.automation-readiness[data-ready="true"] { border-color: var(--border-hover); background: var(--surface-brand); }
+ul.readiness-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.readiness-list li { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--surface); }
+.readiness-list li[data-ok="true"] { color: var(--text-secondary); }
+.readiness-list li[data-ok="true"] > svg { color: var(--success); }
+.readiness-list li[data-ok="false"] { border-color: color-mix(in srgb, var(--warning) 35%, var(--border-subtle)); background: var(--warning-soft); }
+.readiness-list li[data-ok="false"] > svg { color: var(--warning); }
+.readiness-list strong { display: block; font-size: 14px; color: var(--text-primary); }
+.readiness-list p { margin: 2px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+.readiness-list li > a { align-self: center; }
+@media (max-width: 560px) { .readiness-list li { grid-template-columns: 18px 1fr; } .readiness-list li > a { grid-column: 2; justify-self: start; } }
+/* A role confirmed by an AI reviewer on the employer's page (not by the automatic checker). */
+.job-detail-tags span[data-kind="ai"],
+.job-result-labels span[data-kind="ai"] { background: var(--information-soft); color: var(--information); border-color: color-mix(in srgb, var(--information) 30%, transparent); font-weight: 650; }
+
+/* Automation: what needs you first, grouped by next step; settings tucked at the end. */
+.automation-summary { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); margin: 0 0 var(--space-5, 1.5rem); }
+.automation-summary a {
+  display: inline-flex; align-items: baseline; gap: .5rem; padding: .55rem .9rem; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border-subtle); color: var(--text-primary); text-decoration: none;
+  box-shadow: var(--shadow-xs);
+}
+.automation-summary a:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.automation-summary a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.automation-summary strong { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.automation-summary span { color: var(--text-secondary); font-size: .9rem; }
+.automation-summary [data-group="approve"] { background: var(--success-soft); border-color: transparent; }
+.automation-summary [data-group="finish"] { background: var(--warning-soft); border-color: transparent; }
+
+.automation-group { margin: 0 0 var(--space-6, 2rem); scroll-margin-top: 1.5rem; }
+.automation-group > header { margin-bottom: var(--space-3, .75rem); }
+.automation-group > header h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.15rem; margin: 0 0 .2rem; }
+.automation-group > header p { margin: 0; max-width: 62ch; }
+.automation-count {
+  display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 999px;
+  background: var(--surface-sunken); color: var(--text-secondary); font: 600 .8rem/1 inherit; font-variant-numeric: tabular-nums;
+}
+.automation-group[data-group="approve"] .automation-count { background: var(--success-soft); color: var(--success); }
+.automation-group[data-group="finish"] .automation-count { background: var(--warning-soft); color: var(--warning); }
+
+/* Cards settle in group by group, 40 ms apart (first 6 only), then stay still. */
+.automation-group .applications-list > * { animation: ss-rise-in var(--dur-panel) var(--ease-ui) backwards; }
+.automation-group .applications-list > :nth-child(2) { animation-delay: 40ms; }
+.automation-group .applications-list > :nth-child(3) { animation-delay: 80ms; }
+.automation-group .applications-list > :nth-child(4) { animation-delay: 120ms; }
+.automation-group .applications-list > :nth-child(5) { animation-delay: 160ms; }
+.automation-group .applications-list > :nth-child(6) { animation-delay: 200ms; }
+
+.automation-settings-disclosure { margin-top: var(--space-6, 2rem); border-top: 1px solid var(--border-subtle); padding-top: var(--space-4, 1rem); }
+.automation-settings-disclosure > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; }
+.automation-settings-disclosure > summary::-webkit-details-marker { display: none; }
+.automation-settings-disclosure > summary::before { content: "▸"; transition: transform var(--dur-menu) var(--ease-ui); }
+.automation-settings-disclosure[open] > summary::before { transform: rotate(90deg); }
+.automation-settings-disclosure > summary .muted { font-weight: 400; font-size: .9rem; }
+.automation-settings-disclosure > :not(summary) { margin-top: var(--space-4, 1rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  .automation-group .applications-list > * { animation: none; }
+  .automation-summary a:hover { transform: none; }
+  .automation-settings-disclosure > summary::before { transition: none; }
+}
+
+/* Home: the day's to-do first, then only what is broken; healthy checks fold away. */
+ul.today-actions { list-style: none; display: grid; gap: var(--space-2); margin: var(--space-3) 0; padding: 0; }
+.today-actions a {
+  display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; border-radius: 12px; text-decoration: none;
+  color: var(--text-primary); background: var(--surface-subtle); border: 1px solid var(--border-subtle);
+}
+.today-actions a:hover { border-color: var(--border-hover); transform: translateX(2px); }
+.today-actions a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.today-actions strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; min-width: 1.5ch; }
+.today-actions span { flex: 1; }
+.today-actions [data-group="approve"] a { background: var(--success-soft); }
+.today-actions [data-group="finish"] a { background: var(--warning-soft); }
+.today-actions li { animation: ss-rise-in var(--dur-panel) var(--ease-ui) backwards; }
+.today-actions li:nth-child(2) { animation-delay: 50ms; }
+.today-actions li:nth-child(3) { animation-delay: 100ms; }
+.readiness-passing { margin-top: var(--space-3); }
+.readiness-passing > summary { cursor: pointer; color: var(--text-secondary); font-size: .92rem; }
+.readiness-passing > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .today-actions li { animation: none; }
+  .today-actions a:hover { transform: none; }
+}
+
+/* Empty states: one clear next step, a quieter second one. */
+.empty-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+
+/* Jobs: private co-op imports sit under the results, out of the way of searching. */
+.jobs-shell .campus-import-panel { margin-top: var(--space-6, 32px); }
+.jobs-shell .campus-import-panel > summary { cursor: pointer; color: var(--text-secondary); }
+
+/* ---------------------------------------------------------------------------------------
+ * Every inner page: sections settle in one after another, lists cascade, cards answer the
+ * pointer. Short, transform/opacity only, and switched off for reduced motion.
+ * ------------------------------------------------------------------------------------- */
+.workspace-content > main > :is(section, form, .auth-card, .dashboard-card, nav, details) {
+  animation: ss-rise-in var(--dur-panel) var(--ease-ui) backwards;
+}
+.workspace-content > main > :nth-child(3) { animation-delay: 40ms; }
+.workspace-content > main > :nth-child(4) { animation-delay: 80ms; }
+.workspace-content > main > :nth-child(5) { animation-delay: 120ms; }
+.workspace-content > main > :nth-child(n + 6) { animation-delay: 160ms; }
+
+:is(.applications-list, ul.readiness-list, .jobs-shell .jobs-results-pane ul) > :nth-child(-n + 12) {
+  animation: ss-rise-in var(--dur-panel) var(--ease-ui) backwards;
+}
+:is(.applications-list, ul.readiness-list, .jobs-shell .jobs-results-pane ul) > :nth-child(2) { animation-delay: 30ms; }
+:is(.applications-list, ul.readiness-list, .jobs-shell .jobs-results-pane ul) > :nth-child(3) { animation-delay: 60ms; }
+:is(.applications-list, ul.readiness-list, .jobs-shell .jobs-results-pane ul) > :nth-child(4) { animation-delay: 90ms; }
+:is(.applications-list, ul.readiness-list, .jobs-shell .jobs-results-pane ul) > :nth-child(n + 5) { animation-delay: 120ms; }
+
+.workspace-content .dashboard-card {
+  transition: border-color var(--dur-quick) var(--ease-ui), box-shadow var(--dur-quick) var(--ease-ui);
+}
+.workspace-content :is(.applications-list > *, .automation-group .applications-list > *):hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-content > main > *,
+  :is(.applications-list, ul.readiness-list, .jobs-shell .jobs-results-pane ul) > * { animation: none !important; }
+}
