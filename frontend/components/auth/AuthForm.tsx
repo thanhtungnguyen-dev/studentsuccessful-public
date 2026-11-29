@@ -5,7 +5,7 @@ import Image from "next/image";
 import { ArrowRight, Search, ChartNoAxesCombined, ListChecks } from "lucide-react";
 import { Reveal } from "../ui/Reveal";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { apiClient, authErrorMessage } from "../../lib/api/client";
 import { postAuthDestination } from "../../lib/onboarding/routing";
 import { useAuth } from "./AuthProvider";
@@ -20,22 +20,6 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
   const { refresh } = useAuth();
   const router = useRouter();
   const demoEnabled = isDemoModeEnabled();
-  const googleEnabled = false; // Public edition does not mount OAuth routes.
-  useEffect(() => {
-    const reason = new URLSearchParams(window.location.search).get("google_error");
-    const messages: Record<string, string> = {
-      link_required: "An account with this email already exists. Sign in with your password, then connect Google in your account menu.",
-      invalid_state: "Google sign-in expired or could not be verified. Please try again.",
-      cancelled: "Google sign-in was cancelled.",
-      provider: "Google could not complete sign-in. Please try again.",
-      unverified: "Google did not provide a verified email address.",
-      sign_in_first: "Sign in to your account before connecting Google.",
-      unavailable: "Google sign-in is not enabled yet.",
-    };
-    if (reason) setError(messages[reason] ?? "Google sign-in could not be completed.");
-  }, []);
-
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -215,14 +199,6 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
               </button>
             </fieldset>
           </form>
-          {googleEnabled && (
-            <div className="auth-google-section">
-              <div className="auth-google-divider"><span>or</span></div>
-              <a className="secondary auth-google-button" href="/api/v1/auth/google/start">
-                Continue with Google
-              </a>
-            </div>
-          )}
           {demoEnabled && (
             <div className="auth-sample-access">
               <button

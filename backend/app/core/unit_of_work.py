@@ -51,9 +51,11 @@ class UnitOfWork:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if self.session is not None:
-            if exc_type is not None or not self._committed:
-                self.rollback()
-            self.session.close()
+            try:
+                if exc_type is not None or not self._committed:
+                    self.rollback()
+            finally:
+                self.session.close()
 
     def commit(self) -> None:
         """Explicitly commits the current transaction."""

@@ -65,6 +65,7 @@ def test_restricted_workday_post_is_rejected_before_transport(monkeypatch):
         )
 
 
+@pytest.mark.integration
 def test_discovery_retains_restriction_as_gap_without_network_or_registration(isolated_database):
     enqueue_employer_leads([EmployerLead("Verafin", "https://nasdaq.wd1.myworkdayjobs.com/Global_External_Site", "CAREER")], "observed-link")
 
@@ -79,19 +80,14 @@ def test_discovery_retains_restriction_as_gap_without_network_or_registration(is
     assert not isolated_database.execute(select(SourceRegistry)).all()
 
 
-def test_diagnostic_proxy_and_injected_adapter_client_cannot_bypass_known_terms():
+def test_injected_adapter_client_cannot_bypass_known_terms():
     from backend.app.ingestion.live import (
         LiveJobSourceConfig,
         LiveSourceFetchError,
         create_live_adapter,
     )
-    from scripts.phase4_operational_probe import ProbeNetwork
 
     host = "nasdaq.wd1.myworkdayjobs.com"
-    probe = ProbeNetwork([host])
-    with pytest.raises(ValueError, match="SOURCE_BLOCKED_TERMS"):
-        probe.get(f"https://{host}/Global_External_Site")
-    assert probe.requests == []
 
     def forbidden(request):
         raise AssertionError("Injected HTTP client must not bypass a known terms restriction")

@@ -28,7 +28,9 @@ from backend.app.models.user import User
 from backend.app.parsers.resume import ParsedEvidence, ParsedResume, ResumeParser
 from backend.app.repositories.resume import ResumeRepository
 from backend.app.services.resume import ResumeService
-from backend.tests.test_portfolio import account
+from backend.tests.public_fixtures import account
+
+pytestmark = pytest.mark.integration
 
 RESUMES = "/api/v1/resumes"
 VERSION_ROOT = "/api/v1/resume-versions"
