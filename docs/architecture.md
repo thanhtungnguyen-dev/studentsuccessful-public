@@ -239,7 +239,7 @@ Before a session exists, login/register require a matching configured Origin in 
 
 ## V3 platform foundation
 
-See [v3-readiness.md](v3-readiness.md) for the incremental owner-scoped handoff contracts,
+See the original v3 readiness specification (not included in the public snapshot) for the incremental owner-scoped handoff contracts,
 strict personal scope, immutable QA and submitted evidence, transfer/retention controls,
 worker recovery and deferred integration setup. Existing queue and hiring-status histories
 remain separate. No external account or schedule is activated by the new platform module.

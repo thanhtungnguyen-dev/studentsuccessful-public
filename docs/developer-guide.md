@@ -170,6 +170,8 @@ For a small change, trace a user action from its React component to the API clie
 
 ## Verification boundary
 
+The verified public CI run passed 304 offline backend tests, 11 disposable PostgreSQL tests, 226 Vitest tests and 3 Playwright browser tests. See the dated verification record for the tested revision and audit details.
+
 The setup commands are aligned with the committed manifests, configuration and route definitions. CI verifies installation, build, offline and disposable database tests, and representative browser workflows. Check the current run before relying on these results for a new commit. The [verification record](public-verification.md) distinguishes reported checks from those that still need execution.
 
 Screenshots in the README are archived browser captures from the original fictional-data demo, not proof of a fresh build or current production listings.

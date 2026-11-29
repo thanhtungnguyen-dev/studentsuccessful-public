@@ -253,7 +253,7 @@ The alternatives are retrospective comparisons, not benchmark results. I would r
 | Security | Authenticated API, CSRF checks, owner-scoped records and local database isolation | Continuous dependency and history scanning |
 | Quality | Pytest, Vitest, Playwright and isolated PostgreSQL CI | Expand edge-case and browser coverage |
 
-The public snapshot includes 41 migration revisions and automated checks for source integrity, frontend build, offline tests, disposable PostgreSQL integration, browser smoke tests and security audits. See [verification results](docs/public-verification.md) and [current CI status](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml) for exact evidence. No performance or hiring-outcome claims are made.
+**Verified public snapshot:** 544 test cases passed, 41 migration revisions, clean build, and no known dependency vulnerabilities or secrets detected by the configured scans. See the [dated verification record](docs/public-verification.md) for scope and [current CI status](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml). No performance or hiring-outcome claims are made.
 
 **Direction:** improve job coverage and decision accuracy first, then measure reliability and query performance before introducing more infrastructure.
 
