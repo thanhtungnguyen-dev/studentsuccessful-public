@@ -220,21 +220,28 @@ Three product/data challenges and two programming challenges illustrate the desi
 
 ## Why this tech stack?
 
-The priorities are maintainability, reliable data, understandable rules and low operational complexity. Alternatives below are engineering comparisons, not claims of completed benchmarks.
+I wanted a system that is easy to build, maintain and improve without adding unnecessary complexity.
 
-| Selected | Why it fits | Trade-off | Alternative considered in analysis |
-| --- | --- | --- | --- |
-| Next.js + React + TypeScript | Routed dashboard, reusable UI, typed API contracts | Framework complexity; types do not validate runtime inputs | React + Vite: lighter, but routing and proxy setup need separate decisions |
-| Tailwind CSS | Shared responsive layout conventions | Utility-heavy markup | CSS Modules: isolated styles, more separate definitions |
-| Python + FastAPI + Pydantic | Validated REST endpoints, text processing, rule engine and generated OpenAPI | Two language ecosystems; CPU-heavy work still needs care | NestJS: shared TypeScript; Django: mature admin and ORM, more framework conventions |
-| PostgreSQL | Relationships, constraints, transactions and flexible queries | Connection limits, migration and index tuning | MongoDB: flexible documents, more relational modeling work; SQLite: simple local setup, limited writer concurrency |
-| SQLAlchemy + Alembic | Python persistence, explicit transactions, versioned schema | ORM overhead; SQL plans still need inspection | Raw SQL: precise control, more mapping; Prisma: strong TypeScript tooling, different backend stack |
-| REST + JSON | Predictable resources and straightforward debugging | Multiple calls for some views | GraphQL: flexible field selection, more resolver and query-complexity management |
-| Modular monolith | Simpler deployment and debugging with clear boundaries | Shared runtime; future bottlenecks may require extraction | Microservices: independent scaling, more network and consistency complexity |
-| Deterministic rules | Explainable decisions, reproducibility, no required model call | Rules need ongoing calibration | LLM-only decisions: flexible language interpretation, variable outputs and cost |
-| Managed hosting | Less infrastructure administration | Quotas, connection limits, provider dependencies | Self-hosting: more control, more operational work |
+| What I chose | Why I chose it | Why not the alternative? |
+| --- | --- | --- |
+| **Next.js + React + TypeScript** | The dashboard has many pages and reusable components. TypeScript helps catch data mistakes before running the app. | React + Vite is lighter, but I would need to set up routing separately. Next.js is more complex but provides more structure. |
+| **Tailwind CSS** | Makes it easier to keep layouts, spacing and colors consistent. | CSS Modules offer cleaner, separate styles, but require more styling files. Tailwind can make component markup longer. |
+| **Python + FastAPI** | Python is useful for processing job descriptions, applying rules and working with resume files. FastAPI makes it easy to expose that logic through validated APIs. | NestJS would let me use TypeScript everywhere, while Django offers more built-in features. Python fits the processing work better, although it means maintaining two languages. |
+| **PostgreSQL** | Jobs, users, skills and applications are connected. PostgreSQL helps keep those relationships and records consistent. | MongoDB is flexible for changing document formats, but the relationships need more care. SQLite is easier to set up, but less suitable for concurrent writes. PostgreSQL requires more database maintenance. |
+| **SQLAlchemy + Alembic** | Make database access reusable and allow the schema to change in a controlled way. | Raw SQL gives more direct control but requires more repetitive code. An ORM is convenient, though its queries still need checking. |
+| **REST API + JSON** | The frontend can request jobs, profiles and applications through clear endpoints. Requests are easy to inspect and debug. | GraphQL allows more flexible data requests, but adds complexity that this dashboard does not currently need. REST may require several requests for some screens. |
 
-[Detailed technology comparisons and engineering notes](docs/engineering-notes.md)
+### Why keep the architecture simple?
+
+| Decision | Reason and trade-off |
+| --- | --- |
+| **Modular monolith instead of microservices** | One backend is easier to develop, test and deploy. Separate services may become useful if particular workloads need independent scaling. |
+| **Rules instead of AI-only decisions** | Job eligibility should have clear, repeatable reasons. AI can help interpret difficult text later, but its output can vary and costs more to run. Rules still need regular updates. |
+| **Managed hosting instead of self-hosting** | Less time maintaining servers, more time improving the product. The trade-off is provider limits and less infrastructure control. |
+
+The alternatives are retrospective comparisons, not benchmark results. I would revisit these choices when the project's actual workload or requirements change.
+
+[Detailed engineering notes](docs/engineering-notes.md)
 
 ## Reliability, testing & direction
 
