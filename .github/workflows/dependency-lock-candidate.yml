@@ -25,9 +25,23 @@ jobs:
           node-version: "22"
       - name: Resolve compatible security patches
         run: |
-          npm install --package-lock-only --ignore-scripts --save-exact next@15.5.29
-          npm install --package-lock-only --ignore-scripts --save-dev --save-exact @next/eslint-plugin-next@15.5.29 eslint@10.16.0 typescript-eslint@8.74.0 vitest@5.0.3
-          npm audit fix --package-lock-only --ignore-scripts || true
+          node - <<'NODE'
+          const fs = require("fs");
+          const p = JSON.parse(fs.readFileSync("package.json", "utf8"));
+          const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+          const patches = {next:"15.5.29", "@next/eslint-plugin-next":"15.5.29", eslint:"10.16.0", "typescript-eslint":"8.74.0", vitest:"5.0.3"};
+          for (const group of ["dependencies", "devDependencies"]) {
+            for (const name of Object.keys(p[group])) {
+              const version = patches[name] || lock.packages["node_modules/" + name]?.version;
+              if (!version) throw Error("Missing original version for " + name);
+              p[group][name] = version;
+            }
+          }
+          fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");
+          NODE
+          # Resolve from the reviewed direct pins, without lifecycle scripts or force.
+          rm package-lock.json
+          npm install --package-lock-only --ignore-scripts
       - name: Report candidate audit
         run: npm audit --json --audit-level=high
         continue-on-error: true
