@@ -55,6 +55,7 @@ npm run build
 - [Domain model](docs/domain-model.md)
 - [Fit analysis](docs/fit-analysis.md)
 - [Analytics](docs/analytics.md)
+- [Public verification checklist](docs/public-verification.md)
 
 These documents describe the original product architecture; the public snapshot intentionally omits certain live integrations.
 
@@ -70,10 +71,11 @@ From the repository root, with an isolated Python environment:
 
 ```bash
 python -m pip install -r backend/requirements.txt
-python -m pytest backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_positive_undergraduate.py
+python scripts/check_portfolio_source.py
+python -m pytest backend/tests/test_portfolio_database_isolation.py backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_eligibility_v6_scope.py backend/tests/test_phase4_positive_undergraduate.py backend/tests/test_description_condense.py
 ```
 
-These are restored deterministic tests; execution in the public snapshot has not yet been verified.
+The isolated database guard passed 9/9 tests using hash-matched source files. The remaining suites and structural checker have not yet been run on a complete checkout. See the verification checklist for scope and limitations.
 
 ## Security and licensing
 
