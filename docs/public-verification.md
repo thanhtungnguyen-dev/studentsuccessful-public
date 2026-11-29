@@ -1,22 +1,26 @@
 # Public portfolio verification
 
-The public source repository is separate from the existing Vercel product. It must never deploy to that product, use its secrets, connect to its production database, or launch its live workers.
+The public edition never deploys to the existing product. Its CI uses a fresh runner, fictional data, a disposable PostgreSQL 16 service, read-only repository access and no production secrets.
 
-## Verification gates
+## Recorded results — November 29, 2026
 
-| Gate | How to verify |
+| Gate | Evidence |
 | --- | --- |
-| Python syntax, internal import paths and Alembic revision graph | `python scripts/check_portfolio_source.py` |
-| Isolated database target guard | `python -m pytest backend/tests/test_portfolio_database_isolation.py` |
-| Rule-based job eligibility and text condensation | Run the focused backend suites in [developer guide](developer-guide.md) |
-| Frontend types, tests and build | `npm ci`, `npm run type-check`, `npm test`, `npm run build` from frontend |
-| Local API and migrations | Use a disposable PostgreSQL database named studentsuccessful_demo or studentsuccessful_demo_test; no production credentials |
-| Release security | Full history secret scan, dependency vulnerability audit, and manual review of data/assets |
+| Source structure | 256 Python files parsed; no unresolved absolute backend imports or structural errors. |
+| Schema | 41 revisions, one root and one head; integration tests applied migrations to PostgreSQL 16. |
+| Backend offline | 290 passed. |
+| PostgreSQL integration | 11 passed (separate opt-in run). |
+| Frontend | Clean install, TypeScript, ESLint, 226 Vitest tests and production build passed. |
+| Browser | 2 Playwright smoke tests passed on desktop and mobile; sample workflow issued no /api/v1 requests. |
+| Public Git history | Gitleaks scanned 69 commits with no detected leaks. |
+| Dependency audit | Initial audit reported 18 npm dependency findings and 28 Python findings across four packages. Four Python pins were patched and re-audited with no known vulnerabilities reported. The reviewed frontend lock candidate reported zero npm findings. |
 
-The source checker is structural only. It cannot detect all import-time errors, package incompatibilities, dynamic imports, schema changes or credential leaks. It deliberately reports unresolved modules rather than treating them as a successful check.
+The functional and history results above are from [CI run 46254601701](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/runs/46254601701) (commit `d8e2091`). The Python re-audit was recorded in [run 46254854288](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/runs/46254854288); the frontend dependency candidate was generated and audited in [run 46255104585](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/runs/46255104585). These are historical results, not a guarantee that a subsequent commit passes. The [current CI workflow](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml) verifies the merged state.
 
-## Confirmed evidence
+## Reproduce the checks
 
-On November 29, 2026, the database guard and its test file were copied into an isolated temporary directory and their Git blob hashes matched the published files. All nine test cases passed with SQLAlchemy 2.0.50. This establishes only the guard behavior for those cases. It is not a full repository test, dependency audit, migration run or production test.
+Follow the [developer guide](developer-guide.md) for local commands. The CI configuration is [portfolio-checks.yml](../.github/workflows/portfolio-checks.yml).
 
-The current eligibility v9 regression suite is included with an independent synthetic fixture; its execution has not yet been verified. The remaining gates are not yet verified. Never claim the original project's test totals as results for the public snapshot.
+## Remaining boundaries
+
+The source checker is structural, and dependency/secret scanners only detect issues in their databases or rules. The browser tests cover representative sample workflows, not every screen or browser. No claim is made about production deployment, complete security, accessibility compliance, load capacity or hiring outcomes. Private operational services are intentionally not exercised.

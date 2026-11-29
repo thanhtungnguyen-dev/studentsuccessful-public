@@ -62,7 +62,7 @@ npm test
 npm run build
 ```
 
-These commands are defined in [package.json](../frontend/package.json). The Playwright dependency and script exist, but the full E2E configuration/suite is not restored in the public snapshot.
+These commands are defined in [package.json](../frontend/package.json). For browser smoke tests, build first, install Chromium with `npx playwright install chromium` (use `--with-deps` on Linux if needed), then run `npm run test:e2e`. The config starts the built local demo; do not run another server on port 3000.
 
 ## 3. Work on the backend
 
@@ -88,7 +88,7 @@ Run the source checker, then a focused set of local regression suites:
 
 ```bash
 python scripts/check_portfolio_source.py
-python -m pytest backend/tests/test_portfolio_database_isolation.py backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_eligibility_v6_scope.py backend/tests/test_phase4_positive_undergraduate.py backend/tests/test_description_condense.py backend/tests/test_eligibility_v9.py
+python -m pytest -q -m "not integration"
 ```
 
 The checker detects syntax errors, missing absolute internal module paths and migration graph problems. It is not a substitute for importing the application and running integration tests.
@@ -116,9 +116,19 @@ python -m alembic -c backend/alembic.ini upgrade head
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Only run the migration against the disposable local database. Inspect [liveness](http://127.0.0.1:8000/health/live), [readiness](http://127.0.0.1:8000/health/ready) and [OpenAPI docs](http://127.0.0.1:8000/docs). Readiness may fail if dependencies are unavailable. This sequence has not been validated end to end on the public snapshot.
+Only run the migration against the disposable local database. Inspect [liveness](http://127.0.0.1:8000/health/live), [readiness](http://127.0.0.1:8000/health/ready) and [OpenAPI docs](http://127.0.0.1:8000/docs). Readiness may fail if dependencies are unavailable. The CI integration suite applies the migrations and exercises the API on disposable PostgreSQL 16; this particular interactive setup sequence is not independently verified on every OS.
 
 To exercise local API-backed pages, explicitly set `NEXT_PUBLIC_DEMO_MODE=false` and `BACKEND_INTERNAL_URL=http://127.0.0.1:8000` in frontend/.env.local, then restart the frontend in a second terminal. Some live integration routes are deliberately absent; their public pages show an informational scope notice. The full frontend is not guaranteed to work in this optional mode.
+
+### Run the opt-in database tests
+
+Use a separate, disposable PostgreSQL 16 database named `studentsuccessful_demo_test_<suffix>`, never the ordinary demo database. Set `TEST_DATABASE_URL` to its local connection string and explicitly set `ALLOW_DISPOSABLE_TEST_DATABASE=1`. Then run:
+
+```bash
+python -m pytest -q --integration -m integration
+```
+
+The integration fixture applies migrations to that database and may commit or roll back synthetic records. Do not use a database containing real data. Without explicit opt-in, integration tests are skipped.
 
 ## 4. Find the code you need
 
@@ -160,6 +170,6 @@ For a small change, trace a user action from its React component to the API clie
 
 ## Verification boundary
 
-The setup commands are aligned with the committed manifests, configuration and route definitions. Full installation, migration, build and integration testing remain pending. The [verification record](public-verification.md) distinguishes reported checks from those that still need execution.
+The setup commands are aligned with the committed manifests, configuration and route definitions. CI verifies installation, build, offline and disposable database tests, and representative browser workflows. Check the current run before relying on these results for a new commit. The [verification record](public-verification.md) distinguishes reported checks from those that still need execution.
 
 Screenshots in the README are archived browser captures from the original fictional-data demo, not proof of a fresh build or current production listings.

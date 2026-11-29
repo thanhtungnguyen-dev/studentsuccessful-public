@@ -10,6 +10,7 @@
     <a href="#why-this-tech-stack">Tech stack</a> ·
     <a href="#run-locally">Local setup</a>
   </p>
+  <a href="https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml"><img alt="Public portfolio checks" src="https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml/badge.svg" /></a>
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-Frontend-171717?style=flat-square" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square" />
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-008D83?style=flat-square" />
@@ -249,10 +250,10 @@ The alternatives are retrospective comparisons, not benchmark results. I would r
 | --- | --- | --- |
 | Data quality | Versioned rules, source evidence and publication checks | Reviewed precision/recall dataset and stronger source coverage |
 | Reliability | Transactions, request cancellation, bounded timeouts | Failure recovery tests and storage reconciliation |
-| Security | Authenticated API, CSRF checks, owner-scoped records; public database isolation guard | Independent dependency and history audit |
-| Quality | Pytest and Vitest suites; Playwright tooling | Reproducible builds, full regression and browser testing |
+| Security | Authenticated API, CSRF checks, owner-scoped records and local database isolation | Continuous dependency and history scanning |
+| Quality | Pytest, Vitest, Playwright and isolated PostgreSQL CI | Expand edge-case and browser coverage |
 
-The public snapshot contains 41 migration revisions and selected regression suites. The existing [verification record](docs/public-verification.md) reports a limited isolated database-guard check; full public build, migration, regression and security verification remain pending. No performance or hiring-outcome claims are made.
+The public snapshot includes 41 migration revisions and automated checks for source integrity, frontend build, offline tests, disposable PostgreSQL integration, browser smoke tests and security audits. See [verification results](docs/public-verification.md) and [current CI status](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml) for exact evidence. No performance or hiring-outcome claims are made.
 
 **Direction:** improve job coverage and decision accuracy first, then measure reliability and query performance before introducing more infrastructure.
 
@@ -275,7 +276,7 @@ Open **[localhost:3000/demo](http://localhost:3000/demo)**, then explore [Jobs](
 | Inspect local API or disposable PostgreSQL setup | [Experimental backend setup](docs/developer-guide.md#3-work-on-the-backend) |
 | See what has actually been verified | [Verification status](docs/public-verification.md) |
 
-The quickstart matches the committed configuration; full installation and end-to-end execution are not yet verified. Never use production credentials.
+The CI runner installs, builds and exercises the fictional-data workspace. See the verification record for scope and remaining gaps. Never use production credentials.
 
 ## Explore the code
 

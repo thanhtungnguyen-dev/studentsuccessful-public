@@ -179,6 +179,8 @@ class Settings(BaseSettings):
         # Browser Origin serialization omits default ports and a trailing slash.
         port = origin.port
         hostname = origin.hostname.lower()
+        if hostname not in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError("Public portfolio frontend origin must be loopback")
         host = f"[{hostname}]" if ":" in hostname else hostname
         if port is not None and (origin.scheme, port) not in {("http", 80), ("https", 443)}:
             host += f":{port}"

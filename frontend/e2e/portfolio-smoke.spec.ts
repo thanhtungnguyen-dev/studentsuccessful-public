@@ -26,3 +26,10 @@ test("mobile workspace opens and retains readable navigation", async ({ page }) 
   await page.getByRole("dialog").getByRole("link", { name: "Applications", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Applications", exact: true })).toBeVisible();
 });
+
+test("demo sign-in does not solicit personal credentials", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Try the sample workspace" })).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Enter workspace without signing in" })).toBeVisible();
+});

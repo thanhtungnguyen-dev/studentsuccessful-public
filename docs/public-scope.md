@@ -10,8 +10,8 @@ This repository is a public engineering portfolio, not a deployable mirror of th
 | Backend | Local API entrypoint, schemas, domain rules, services, repositories, models and all 41 historical migration revisions. |
 | Integrations | Original engineering modules may be retained for review; automation, integrations and operator review pages show a scope notice, not live controls. OAuth, mail and worker routes are not mounted. |
 | Data | Fictional demo records and reviewed demo screenshots only; no operational inbox, candidate exports or production datasets are intentionally synchronized. |
-| Tests | Selected offline and frontend regression suites; tests that require private workers, production infrastructure or missing fixtures are excluded until adapted. |
-| Deployment | No copied production workflows, secrets, deployment settings or worker startup scripts. |
+| Tests | Offline, disposable PostgreSQL integration, frontend and browser smoke suites; private operational workflows remain excluded. |
+| Deployment | Read-only public CI only; no copied production deployment workflows, secrets, deployment settings or worker startup scripts. |
 
 ## Intentional differences
 
@@ -29,4 +29,4 @@ This repository is a public engineering portfolio, not a deployable mirror of th
 4. Run the structural checker, selected tests, frontend checks and, where possible, isolated integration tests.
 5. Review the public diff before publishing. Never import private Git history, production workflows or real operational data.
 
-These controls reduce accidental exposure but are not a guarantee against all secrets, runtime failures or intentional configuration changes. A full history and dependency audit is still required.
+These controls reduce accidental exposure but are not a guarantee against all secrets, runtime failures or intentional configuration changes. The CI workflow runs history and dependency audits on public revisions; review their current results and limitations before release.

@@ -136,17 +136,18 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
           aria-labelledby="form-title"
         >
           <p className="eyebrow">
-            {registering ? "GET STARTED" : "SIGN IN"}
+            {demoEnabled ? "EXPLORE THE DEMO" : registering ? "GET STARTED" : "SIGN IN"}
           </p>
           <h1 id="form-title">
-            {registering ? "Create your account" : "Welcome back"}
+            {demoEnabled ? "Try the sample workspace" : registering ? "Create your account" : "Welcome back"}
           </h1>
           <p className="muted">
-            {registering
+            {demoEnabled ? "No account is needed. Use fictional records only; do not enter real credentials."
+              : registering
               ? "Keep your profile, resumes, and applications together."
               : "Sign in to manage your jobs, resumes, and applications."}
           </p>
-          <form onSubmit={submit} noValidate aria-busy={busy}>
+          {!demoEnabled && <form onSubmit={submit} noValidate aria-busy={busy}>
             <fieldset disabled={busy}>
               <label htmlFor="email">Email</label>
               <input
@@ -198,7 +199,7 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
                 )}
               </button>
             </fieldset>
-          </form>
+          </form>}
           {demoEnabled && (
             <div className="auth-sample-access">
               <button
@@ -211,12 +212,12 @@ export function AuthForm({ mode }: { mode: "register" | "login" }) {
               </button>
             </div>
           )}
-          <p className="auth-footer">
+          {!demoEnabled && <p className="auth-footer">
             {registering ? "Already have an account? " : "New here? "}
             <Link href={registering ? "/login" : "/register"}>
               {registering ? "Sign in" : "Create an account"}
             </Link>
-          </p>
+          </p>}
         </Reveal>
       </div>
     </main>
