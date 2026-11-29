@@ -19,4 +19,4 @@ The source checker is structural only. It cannot detect all import-time errors, 
 
 On November 29, 2026, the database guard and its test file were copied into an isolated temporary directory and their Git blob hashes matched the published files. All nine test cases passed with SQLAlchemy 2.0.50. This establishes only the guard behavior for those cases. It is not a full repository test, dependency audit, migration run or production test.
 
-The remaining gates are not yet verified. Never claim the original project's test totals as results for the public snapshot.
+The current eligibility v9 regression suite is included with an independent synthetic fixture; its execution has not yet been verified. The remaining gates are not yet verified. Never claim the original project's test totals as results for the public snapshot.

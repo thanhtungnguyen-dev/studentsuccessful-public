@@ -37,9 +37,9 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "StudentSuccessful: internships, co-ops and new-grad roles, prepared for you",
+  title: "StudentSuccessful: student career workspace",
   description:
-    "Tech internships, co-ops and new-grad roles in Canada, checked every day. Your resume and cover letter are tailored from your own experience, and nothing is sent until you approve it.",
+    "Explore a student career workspace with sample opportunities, evidence-based fit analysis, resume preparation and application tracking. This public edition uses fictional demo records by default.",
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "StudentSuccessful: internships, co-ops and new-grad roles, prepared for you",
+    title: "StudentSuccessful: student career workspace",
     description:
-      "Tech internships, co-ops and new-grad roles in Canada, checked every day. Your resume and cover letter are tailored from your own experience, and nothing is sent until you approve it.",
+      "Explore a student career workspace with sample opportunities, evidence-based fit analysis, resume preparation and application tracking. This public edition uses fictional demo records by default.",
   },
 };
 

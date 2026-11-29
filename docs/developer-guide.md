@@ -88,7 +88,7 @@ Run the source checker, then a focused set of local regression suites:
 
 ```bash
 python scripts/check_portfolio_source.py
-python -m pytest backend/tests/test_portfolio_database_isolation.py backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_eligibility_v6_scope.py backend/tests/test_phase4_positive_undergraduate.py backend/tests/test_description_condense.py
+python -m pytest backend/tests/test_portfolio_database_isolation.py backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_eligibility_v6_scope.py backend/tests/test_phase4_positive_undergraduate.py backend/tests/test_description_condense.py backend/tests/test_eligibility_v9.py
 ```
 
 The checker detects syntax errors, missing absolute internal module paths and migration graph problems. It is not a substitute for importing the application and running integration tests.
@@ -118,7 +118,7 @@ python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
 Only run the migration against the disposable local database. Inspect [liveness](http://127.0.0.1:8000/health/live), [readiness](http://127.0.0.1:8000/health/ready) and [OpenAPI docs](http://127.0.0.1:8000/docs). Readiness may fail if dependencies are unavailable. This sequence has not been validated end to end on the public snapshot.
 
-To exercise local API-backed pages, explicitly set `NEXT_PUBLIC_DEMO_MODE=false` and `BACKEND_INTERNAL_URL=http://127.0.0.1:8000` in frontend/.env.local, then restart the frontend in a second terminal. Some live integration routes are deliberately absent; the full frontend is not guaranteed to work in this optional mode.
+To exercise local API-backed pages, explicitly set `NEXT_PUBLIC_DEMO_MODE=false` and `BACKEND_INTERNAL_URL=http://127.0.0.1:8000` in frontend/.env.local, then restart the frontend in a second terminal. Some live integration routes are deliberately absent; their public pages show an informational scope notice. The full frontend is not guaranteed to work in this optional mode.
 
 ## 4. Find the code you need
 
@@ -153,7 +153,7 @@ For a small change, trace a user action from its React component to the API clie
 | npm ci cannot download dependencies | Confirm registry/network access and keep the committed lockfile; do not regenerate it merely to bypass an error. |
 | Demo route returns 404 | Ensure NEXT_PUBLIC_DEMO_MODE is true or unset; restart Next.js. |
 | Port 3000 is occupied | Stop the other process before using the documented local origin. |
-| Old fictional data remains | Use a fresh browser profile or clear site data for localhost:3000 only. |
+| Old fictional data remains | Use Reset sample records in the workspace information menu, or clear site data for localhost:3000 only. |
 | Backend refuses database configuration | Use the dedicated local demo database; do not bypass the isolation guard. |
 | Missing API route or failed import | Check the public snapshot scope and source checker; do not connect to production to work around it. |
 | A check fails | Keep the exact error and reproduce in a clean environment before claiming a fix. |

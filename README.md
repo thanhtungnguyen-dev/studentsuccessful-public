@@ -287,7 +287,7 @@ The quickstart matches the committed configuration; full installation and end-to
 | [Fit analysis](docs/fit-analysis.md) · [Analytics](docs/analytics.md) | [Frontend](frontend) |
 | [Developer guide](docs/developer-guide.md) · [Public verification](docs/public-verification.md) | [Backend tests](backend/tests) |
 
-This public source portfolio excludes private operational data and deployment workflows; live integration routes are unmounted. See [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). No new open-source license is granted.
+This public source portfolio intentionally excludes private operational data and deployment workflows; live integration routes are unmounted. See the [public edition scope](docs/public-scope.md) for synchronization boundaries. See [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). No new open-source license is granted.
 
 <div align="center">
   <strong>Better data. Explainable decisions. Students in control.</strong>
