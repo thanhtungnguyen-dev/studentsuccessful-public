@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 // next build persists rewrite destinations; rebuild to change the backend URL.
-const BACKEND_URL = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
+export function localBackendOrigin(raw = "http://127.0.0.1:8000"): string {
+  const url = new URL(raw);
+  if (url.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)
+      || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("Public portfolio backend must be a local HTTP origin");
+  }
+  return url.origin;
+}
 
 export const contentSecurityPolicy = (nodeEnv = process.env.NODE_ENV) =>
   "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self' data:; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: https://icons.duckduckgo.com; object-src 'none'; script-src 'self' 'unsafe-inline'"
@@ -27,6 +34,9 @@ const nextConfig: NextConfig = {
     }];
   },
   async rewrites() {
+    // The portfolio demo uses browser-local mock data, not any deployed API.
+    if (process.env.NEXT_PUBLIC_DEMO_MODE !== "false" && process.env.NEXT_PUBLIC_DEMO_MODE !== "0") return [];
+    const BACKEND_URL = localBackendOrigin(process.env.BACKEND_INTERNAL_URL);
     return [
       {
         source: "/health/:path*",

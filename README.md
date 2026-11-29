@@ -2,7 +2,7 @@
 
 A full-stack student career workspace for internship discovery, application tracking, resume management, and evidence-grounded career preparation.
 
-**[Live product](https://studentsuccessful.vercel.app/)** (maintained separately from this portfolio repository).
+**[Explore StudentSuccessful on Vercel](https://studentsuccessful.vercel.app/)** — use the demo entry on the live product when available. This portfolio shares the existing product link; it is not a second deployment.
 
 ## What the product does
 
@@ -36,7 +36,7 @@ Prerequisites: Node.js 22 (at least 22.13). From the repository root:
 cd frontend
 npm ci
 npm run dev
-````
+```
 
 Open http://localhost:3000/demo. Demo mode defaults to fictional data persisted in the local browser. Use sample information only. No production account, database credentials, or external agent connection is required. These setup steps reflect the restored manifests; successful installation and end-to-end execution are pending verification.
 
@@ -49,9 +49,31 @@ npm test
 npm run build
 ```
 
+## Engineering documentation
+
+- [System architecture](docs/architecture.md)
+- [Domain model](docs/domain-model.md)
+- [Fit analysis](docs/fit-analysis.md)
+- [Analytics](docs/analytics.md)
+
+These documents describe the original product architecture; the public snapshot intentionally omits certain live integrations.
+
 ## Public edition scope
 
-This is a progressively restored, disconnected portfolio source snapshot, not a deployable mirror of the private service. It includes the frontend application, demo data and adapters, selected original backend ingestion, eligibility and analysis modules, dependency manifests and selected tests. The complete API, database migrations, worker implementation, full test suite, and backend setup are still incomplete. Live inboxes, job bridge account wiring, production credentials, operational data, deployment workflows and private Git history are deliberately excluded. The integrations screen is adapted for this edition. Do not use this repository as a production deployment source.
+The public repository is a disconnected source portfolio, not a production mirror. It contains the frontend, fictional demo adapters, API schemas, persistence models, repositories, selected API routes, core services and selected regression tests. Backend entrypoint, remaining services, migrations, and a full independent test run are pending. Production deployment configuration, private data, job bridge/inbox wiring and operational history are excluded.
+
+The existing Vercel product is maintained separately. The local demo uses browser storage, disables API proxying by default, and does not need a database. If local backend mode is explicitly enabled, proxy destinations are restricted to loopback. The public backend configuration also rejects production and live automation. These controls are not a substitute for an independent security audit.
+
+### Selected backend regression tests
+
+From the repository root, with an isolated Python environment:
+
+```bash
+python -m pip install -r backend/requirements.txt
+python -m pytest backend/tests/test_resume_parser.py backend/tests/test_phase4_eligibility_v6.py backend/tests/test_phase4_positive_undergraduate.py
+```
+
+These are restored deterministic tests; execution in the public snapshot has not yet been verified.
 
 ## Security and licensing
 
