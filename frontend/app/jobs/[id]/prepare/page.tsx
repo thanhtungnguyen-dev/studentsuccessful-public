@@ -1,6 +1,5 @@
-import { ApplicationPreparationPage } from "../../../../components/jobs/ApplicationPreparationPage";
+import { IntegrationsPage } from "../../../../components/integrations/IntegrationsPage";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  return <ApplicationPreparationPage jobId={id} />;
+export default function Page() {
+  return <IntegrationsPage title="Application preparation" />;
 }

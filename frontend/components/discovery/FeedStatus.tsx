@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { apiClient, type DiscoveryStatus } from "../../lib/api/client";
+import { type DiscoveryStatus } from "../../lib/api/client";
 
 function when(value: string | null | undefined): string {
   if (!value) return "never";
@@ -22,13 +20,7 @@ export function feedMessage(status: DiscoveryStatus): string {
   return `${status.published_jobs} verified ${status.published_jobs === 1 ? "posting" : "postings"}. Last official check: ${when(status.last_official_verification_at)}.`;
 }
 
+/** Public snapshot has no discovery-status endpoint. */
 export function FeedStatus() {
-  const [status, setStatus] = useState<DiscoveryStatus | null>(null);
-  useEffect(() => {
-    let active = true;
-    apiClient.getDiscoveryStatus().then((next) => { if (active) setStatus(next); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
-  if (!status || status.diagnosis === "OK") return null;
-  return <p className="muted" role="status">{feedMessage(status)}</p>;
+  return null;
 }

@@ -9,11 +9,6 @@ export function AccountMenuItems({ email, busy, error, logout, close }: AccountA
   return <>
     <div className="account-menu-identity" role="presentation"><UserRound size={20} aria-hidden="true" /><span><span>Account</span><strong title={email}>{email}</strong></span></div>
     <Link role="menuitem" href="/profile" onClick={close}><UserRound size={16} aria-hidden="true" />Personal Information</Link>
-    {process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true" && (
-      <a role="menuitem" href="/api/v1/auth/google/link" onClick={close}>
-        Connect Google account
-      </a>
-    )}
     <button role="menuitem" type="button" onClick={logout} disabled={busy}><LogOut size={16} aria-hidden="true" />{busy ? "Logging out…" : "Logout"}</button>
     {error && <div className="account-menu-error"><p role="alert">{error}</p><Link role="menuitem" href="/login" onClick={close}>Login again</Link></div>}
   </>;

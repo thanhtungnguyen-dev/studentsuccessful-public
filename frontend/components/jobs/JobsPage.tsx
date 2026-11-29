@@ -5,7 +5,6 @@ import { FeedStatus } from "../discovery/FeedStatus";
 import { PageHeader } from "../ui/PageHeader";
 import { isDemoModeEnabled } from "../../lib/demo/config";
 import { CompanyLogo } from "./CompanyLogo";
-import { CampusImportPanel } from "./CampusImportPanel";
 import { ArrowUpRight, Bookmark, EyeOff, MapPin } from "lucide-react";
 import { LoadingState } from "../ui/LoadingState";
 
@@ -1037,7 +1036,6 @@ export function JobsPage() {
                   trackedJobIds={trackedJobIds}
                   onTracked={(application) => setTrackedJobIds((current) => new Set(current).add(application.canonical_job_id))}
                 />
-                {!isDemoModeEnabled() ? <CampusImportPanel key={user.id} /> : null}
               </>
             )}
     </main>

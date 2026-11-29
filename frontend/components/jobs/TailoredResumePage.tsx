@@ -232,22 +232,6 @@ export function TailoredResumePage({ jobId }: { jobId: string }) {
   const [choicesAttempt, setChoicesAttempt] = useState(0);
   const [runAttempt, setRunAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [queueBusy, setQueueBusy] = useState(false);
-  const [queueMessage, setQueueMessage] = useState("");
-
-  async function addToQueue(tailoredRevisionId: string) {
-    setQueueBusy(true);
-    setRunError("");
-    setQueueMessage("");
-    try {
-      const queued = await apiClient.queueAutomation(jobId, "DRY_RUN", tailoredRevisionId);
-      setQueueMessage(queued.mode === "PREPARE_ONLY" ? "Added to Automation. Your resume and answers are ready; you submit this one yourself." : "Added to Automation. Nothing is submitted without your approval.");
-    } catch (reason) {
-      handleError(reason, setRunError);
-    } finally {
-      setQueueBusy(false);
-    }
-  }
 
   function handleError(reason: unknown, setter: (message: string) => void) {
     setter(authErrorMessage(reason));
@@ -344,7 +328,7 @@ export function TailoredResumePage({ jobId }: { jobId: string }) {
                     </section>
                     {runError && <section className="auth-card dashboard-card"><p role="alert" className="auth-error">{runError}</p><button className="secondary" disabled={busy} onClick={() => setRunAttempt((value) => value + 1)}>Reload tailored resume</button></section>}
                     {busy ? <LoadingState label="Generating and checking your tailored resume…" />
-                      : run ? <TailoredResumeContent run={run} revisionId={revisionId} onSelectRevision={setRevisionId} onQueue={(id) => void addToQueue(id)} queueBusy={queueBusy} queueMessage={queueMessage} />
+                      : run ? <TailoredResumeContent run={run} revisionId={revisionId} onSelectRevision={setRevisionId} />
                         : runMissing ? <section className="auth-card dashboard-card review-start"><PageHeader title="Tailored Resume" /><p>Create a one-page PDF and DOCX for this job from your recorded facts.</p><p className="muted">Your original resume version stays unchanged. Requirements without recorded evidence are listed, never added.</p><button type="button" className="primary" disabled={busy} onClick={() => void generate()}>Generate tailored resume</button></section>
                           : !runError && <LoadingState label="Loading tailored resumes…" />}
                   </>}
