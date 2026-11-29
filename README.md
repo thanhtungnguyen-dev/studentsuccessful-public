@@ -13,6 +13,8 @@
   &nbsp;·&nbsp;
   <a href="#engineering-journey">Engineering journey</a>
   &nbsp;·&nbsp;
+  <a href="#why-this-tech-stack">Tech stack decisions</a>
+  &nbsp;·&nbsp;
   <a href="#run-locally">Local setup</a>
 
   <br /><br />
@@ -148,7 +150,7 @@ This is deliberately not a system that estimates a student's probability of bein
 
 ## Engineering journey
 
-The following decisions describe the evolution reflected in the implementation. Each starts with a practical problem, moves toward a simpler design, and leaves room for further improvement.
+Three product/data challenges and two implementation-level challenges illustrate the engineering decisions reflected in the code. The reasoning is a retrospective explanation of the design, not a claim that every alternative was attempted in this order.
 
 ### Challenge 01 — Different websites describe the same job differently
 
@@ -211,19 +213,134 @@ Code: [eligibility v9](backend/app/ingestion/eligibility_v9.py) · [scope policy
 
 Code: [fit service](backend/app/services/fit.py) · [FactBook](backend/app/services/tailoring/factbook.py) · [truth guard](backend/app/services/tailoring/guard.py)
 
-### Challenge 04 — Keep the system manageable as it grows
+### Challenge 04 — Keeping database records and uploaded files consistent
 
-**Problem.** A career workspace combines interactive pages, changing job sources, document processing and background work. Running all of that inside a single HTTP request would make the experience dependent on slow external services.
+**Problem.** Uploading a resume involves two different systems: file storage and PostgreSQL. A file may be written successfully, but the database insert may fail. Deleting the file first has the opposite risk: a database record could still reference a file that no longer exists.
 
-**Initial reasoning.** Separate what the student needs immediately from work that can run independently. Start with a modular monolith instead of introducing unnecessary distributed infrastructure.
+**Initial reasoning.** Keep each database operation inside a transaction. However, rolling back PostgreSQL cannot automatically undo a filesystem or object-storage operation.
 
-**Refining the idea.** Maintain a persistent job corpus, bound database and network work, keep explicit worker state, and treat source failures as recoverable. Separate typed API contracts from frontend rendering.
+**Refining the idea.** Treat file storage and database writes as separate failure boundaries. Decide which intermediate failure is safer, and use compensating cleanup instead of assuming both systems share one atomic transaction.
 
-**Solution.** Interactive requests use stored data through the service and repository layers. Discovery and preparation have their own processing paths. PostgreSQL keeps shared data consistent; versioned migrations and tests support evolution.
+**Solution.** The resume service validates the file, locks the owned resume record, generates a unique storage key, saves the file and commits the version metadata through a Unit of Work. If the upload or database operation raises an error, it attempts to remove the newly written file. For deletion, it commits metadata removal first and then attempts file cleanup.
 
-**Remaining challenge.** Coverage, freshness, resource use and operational reliability need continuous measurement. Add infrastructure only when actual workloads demonstrate a need.
+```mermaid
+flowchart LR
+    A["Validate upload"] --> B["Save file"]
+    B --> C["Insert metadata"]
+    C --> D{"Commit succeeds?"}
+    D -->|"Yes"| E["Return resume version"]
+    D -->|"Failure"| F["Attempt file cleanup<br/>Rollback uncommitted DB changes"]
+    B -->|"Failure"| F
+    classDef step fill:#EEF2FF,stroke:#6366F1,color:#312E81
+    classDef good fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef fail fill:#FEF3C7,stroke:#D97706,color:#78350F
+    class A,B,C,D step
+    class E good
+    class F fail
+```
 
-Code: [unit of work](backend/app/core/unit_of_work.py) · [live collection](backend/app/services/live_collection.py) · [worker runtime](backend/app/services/worker_runtime.py)
+**Remaining challenge.** Compensation is best-effort, not a distributed transaction. A process crash, an uncertain database commit outcome or a failed cleanup can still create inconsistent state or orphaned files. The next step is to test these failure cases and add reconciliation with safe, retryable cleanup.
+
+Code: [resume service](backend/app/services/resume.py) · [Unit of Work](backend/app/core/unit_of_work.py) · [storage abstraction](backend/app/core/storage.py)
+
+### Challenge 05 — Preventing stale results when HTTP requests finish out of order
+
+**Problem.** A student searches for software jobs and immediately switches to data jobs. Request A starts first, but request B may finish first. If A returns later and overwrites the UI, the displayed jobs no longer match the active filters. Slow or failed requests can also leave the interface in an incorrect loading state.
+
+**Initial reasoning.** Fetch results whenever the filters change. But the order in which asynchronous requests complete is not guaranteed to match the order in which they were started.
+
+**Refining the idea.** Tie the lifetime of a request to the view that initiated it. Distinguish an intentionally cancelled request from a genuine network failure, and bound how long the client waits.
+
+**Solution.** The jobs page uses an AbortController, cancels obsolete requests during effect cleanup and guards against stale updates. The typed API client combines cancellation with a request timeout. The cancellation tests check that obsolete list/detail reads are not retried and that real network errors remain distinguishable.
+
+```mermaid
+sequenceDiagram
+    participant U as Student
+    participant UI as React view
+    participant API as REST API
+    U->>UI: Search software
+    UI->>API: Request A
+    U->>UI: Change filter to data
+    UI->>UI: Cancel A / invalidate old view
+    UI->>API: Request B
+    API-->>UI: B returns matching jobs
+    UI-->>U: Display data jobs
+    Note over UI,API: An obsolete response cannot replace the current view
+```
+
+**Remaining challenge.** Browser cancellation does not guarantee that work already started on the server stops. The next step is to measure rapid-filter workloads, test delayed and out-of-order responses end to end, and refine debouncing, request deduplication and query efficiency where measurements justify them.
+
+Code: [JobsPage](frontend/components/jobs/JobsPage.tsx) · [API client](frontend/lib/api/client.ts) · [shared request helper](frontend/lib/api/request.ts) · [cancellation tests](frontend/lib/jobs/request-cancellation.test.ts)
+
+## Why this tech stack?
+
+The project needs an interactive dashboard, predictable data validation, a rule engine that can evolve, and relational data that stays consistent. The stack is chosen around those needs rather than around the number of technologies used.
+
+The comparisons below explain the rationale for the implemented stack and evaluate reasonable alternatives in hindsight. They are not a claim that every alternative was prototyped or benchmarked.
+
+| Layer | Selected technology | Why it fits this project |
+| --- | --- | --- |
+| Frontend | Next.js + React + TypeScript | A routed dashboard, reusable components and typed API contracts. |
+| Styling | Tailwind CSS | Consistent responsive layouts without maintaining a separate styling system. |
+| Backend | Python + FastAPI + Pydantic | Rule-heavy business logic, validated data and generated OpenAPI contracts. |
+| Data | PostgreSQL + SQLAlchemy + Alembic | Relational constraints, transactions, flexible queries and versioned schema changes. |
+| Communication | REST + JSON over HTTPS | Clear resource boundaries and straightforward debugging. |
+| Verification | Pytest + Vitest; Playwright tooling | Test pure rules, API/client behavior and eventually full browser workflows. |
+
+### Frontend — Next.js, React and TypeScript
+
+| Option | Strengths | Limitations for StudentSuccessful |
+| --- | --- | --- |
+| **Next.js + React + TypeScript (selected)** | File-based routing, reusable UI, integrated build and deployment, compile-time type checking. | Framework conventions, client/server boundaries and more build complexity than a small SPA. Types do not replace runtime validation. |
+| React + Vite | Lightweight tooling, fast development and straightforward client-only rendering. | Routing, backend proxy configuration and deployment conventions need separate decisions; perfectly viable for an authenticated dashboard. |
+| Vue / Nuxt | Accessible component model and integrated routing with Nuxt. | Another ecosystem and learning path; switching offers no demonstrated benefit for this existing React codebase. |
+| Plain JavaScript | Minimal setup and quick prototypes. | Less compile-time protection as API payloads and UI state grow. |
+
+**Decision:** Next.js provides a structured application shell, while React and TypeScript help keep a growing dashboard maintainable. The typed client can consume generated OpenAPI types instead of duplicating backend contracts by hand. Server rendering is not essential to every authenticated page; a Vite SPA would remain a reasonable alternative if framework overhead became a measurable problem.
+
+Tailwind was selected for shared spacing, layout and responsive conventions. Its utility-heavy markup can be harder to read; CSS Modules would provide more isolated, semantic styles but require more separate styling definitions. Reusable components are the way to keep utility classes from spreading inconsistently.
+
+### Backend — Python, FastAPI and Pydantic
+
+| Option | Strengths | Limitations for StudentSuccessful |
+| --- | --- | --- |
+| **FastAPI + Python (selected)** | Pydantic request/response validation, OpenAPI generation and a natural fit for text processing, deterministic rules and future ML experiments. | Runtime Python execution, separate frontend/backend toolchains, and explicit choices for ORM, authentication and migrations. |
+| Express / NestJS + TypeScript | A shared language across the stack; NestJS provides strong application structure. | Express needs additional validation and architecture choices. NestJS adds conventions and abstractions; a Python rule or ML subsystem might still be needed later. |
+| Django + Django REST Framework | Mature ORM, authentication, admin tools and a broad ecosystem. | More built-in conventions than this API-focused, separately rendered application needs. A good option if admin and integrated CRUD become dominant requirements. |
+
+**Decision:** Python supports the rule engine and document processing without introducing a second service just for those tasks. FastAPI exposes that logic through typed, validated endpoints. CPU-heavy parsing or model inference should still be kept out of latency-sensitive requests when necessary; an async framework alone does not make CPU-heavy work faster.
+
+### Database — PostgreSQL, SQLAlchemy and Alembic
+
+| Option | Strengths | Limitations for StudentSuccessful |
+| --- | --- | --- |
+| **PostgreSQL (selected)** | Foreign keys, constraints, transactions, indexes, joins and JSONB where flexible metadata is useful. | Managed connection limits, migration planning and query/index tuning as data grows. |
+| MongoDB | Flexible document shapes and natural storage of heterogeneous raw records. | Cross-entity consistency and relational queries can require additional modeling and application logic; transactions exist but do not remove that design work. |
+| SQLite | Very simple local setup; useful for small embedded applications and some tests. | Single-writer concurrency and different database semantics make it a less representative choice for this multi-user, worker-driven PostgreSQL application. |
+| MySQL | Mature relational database, transactions and broad hosting support. | Also viable; PostgreSQL's combination of relational constraints, JSONB and query features fits the current data model. Switching has no demonstrated payoff. |
+
+**Decision:** Jobs, source observations, skills, resume versions and applications have relationships that should remain consistent. PostgreSQL is the authoritative store for that reason. SQLAlchemy fits the Python backend and lets repositories share an explicit transaction; Alembic makes schema changes versioned and reviewable.
+
+Raw SQL offers precise query control but can increase repeated mapping code. An ORM improves maintainability at the cost of abstraction overhead and possible inefficient queries; generated SQL and query plans still need inspection. Prisma is a strong alternative in a TypeScript backend, but adopting it here would introduce a different persistence toolchain without resolving a demonstrated problem.
+
+### API and architecture — REST, modular monolith and background work
+
+- **REST vs. GraphQL:** REST makes resource-oriented operations easy to inspect, validate and test. GraphQL offers flexible client-selected fields but introduces schema, resolver, authorization and query-complexity concerns. The current dashboard does not establish a need for that additional complexity.
+- **Modular monolith vs. microservices:** A single modular backend is easier to develop and debug at the project's current scale. Microservices enable independent deployment and scaling, but introduce network failures, operational overhead and distributed data consistency problems. Clear service boundaries keep future extraction possible; the decision can be revisited when a workload justifies it.
+- **Stored job feed vs. live scraping on each search:** Preprocessing in a background discovery path avoids making student requests wait for external career websites. The trade-off is freshness lag, which is managed through verification and source state rather than treating stored data as permanently current.
+- **Deterministic rules vs. LLM-only decisions:** Rules offer repeatability and explicit reasons but need maintenance for unfamiliar wording. Models can help extract or interpret ambiguous text, but add cost, latency and nondeterminism. The direction is to use model assistance where it adds measurable value while retaining evidence-based publication and review.
+
+### Deployment — keep operational complexity proportional to the project
+
+The existing product uses Vercel for the frontend; the operational backend and managed PostgreSQL are maintained separately. Hosting choices favor managed services over running a full infrastructure platform for an early-stage product.
+
+| Approach | Advantages | Trade-off |
+| --- | --- | --- |
+| **Vercel frontend + separately hosted API + managed PostgreSQL** | Straightforward frontend deployment, independent backend runtime and less database administration. | Provider quotas, connection limits, cold starts where applicable, and cross-service configuration must be managed. |
+| One VM / self-hosted Docker stack | More control and potentially predictable infrastructure cost. | The developer owns patching, backups, process supervision and deployment reliability. |
+| Kubernetes / multi-service cloud architecture | Fine-grained deployment and scaling control. | High operational burden before traffic and team size justify it. |
+
+For the public portfolio, the existing live link is reused. There is no second production deployment or new infrastructure requirement.
 
 ## Design trade-offs
 
@@ -241,7 +358,7 @@ The project is evolving toward a more reliable student career system, not a full
 
 - **Implemented in the source:** a versioned eligibility policy, normalized job models, typed REST contracts, candidate evidence, fit analysis, resume preparation and application tracking.
 - **Continuing to improve:** source coverage, eligibility calibration, freshness, duplicate resolution, evaluation of resume quality and reliability under failure.
-- **Next engineering priorities:** representative regression datasets, measurable precision and recall, end-to-end tests, reproducible builds and security verification.
+- **Next engineering priorities:** representative regression datasets, measurable precision and recall, out-of-order request tests, storage reconciliation, reproducible builds and security verification.
 
 The existing Vercel product and private operational system are maintained separately. This public repository is a source portfolio with a local fictional demo, selected regression suites and an isolated backend. It does not include production secrets, private operational data or deployment workflows. Live integration routes are deliberately unmounted. Full independent build, migration, regression and security verification are still pending; see the [verification checklist](docs/public-verification.md) for the scope of previously recorded checks.
 
