@@ -2,19 +2,26 @@
   <img src="frontend/public/brand/studentsuccessful-horizontal-transparent.png" alt="StudentSuccessful" width="300" />
   <h1>StudentSuccessful</h1>
   <p><strong>A student career workspace that turns scattered job listings into actionable, evidence-driven opportunities.</strong></p>
+
+  <p><a href="https://studentsuccessful.vercel.app/"><img src="https://img.shields.io/badge/Launch_Live_Demo-studentsuccessful.vercel.app-0F766E?style=for-the-badge&logo=vercel&logoColor=white" alt="Launch StudentSuccessful live demo" /></a></p>
+
   <p>
-    <a href="https://studentsuccessful.vercel.app/"><strong>Live product</strong></a> ·
     <a href="#product-preview">Preview</a> ·
     <a href="#system-design">Architecture</a> ·
-    <a href="#engineering-journey">Engineering journey</a> ·
-    <a href="#why-this-tech-stack">Tech stack</a> ·
-    <a href="#run-locally">Local setup</a>
+    <a href="#core-logic--eligibility-and-evidence">Eligibility Logic</a> ·
+    <a href="#engineering-journey">Engineering Journey</a> ·
+    <a href="#why-this-tech-stack">Tech Stack</a> ·
+    <a href="#run-locally">Local Setup</a>
   </p>
-  <a href="https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml"><img alt="Public portfolio checks" src="https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml/badge.svg" /></a>
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-Frontend-171717?style=flat-square" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-008D83?style=flat-square" />
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square" />
+
+  <p>
+    <a href="https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml"><img alt="Public portfolio checks" src="https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml/badge.svg" /></a>
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-Frontend-171717?style=flat-square&logo=nextdotjs&logoColor=white" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" />
+    <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+    <img alt="Tests" src="https://img.shields.io/badge/Verified_Snapshot-544_Tests_Passing-16A34A?style=flat-square" />
+  </p>
 </div>
 
 ---
@@ -28,6 +35,8 @@ I wanted one workspace that reduces this manual work while keeping the student i
 | Discover | Understand | Prepare & track |
 | --- | --- | --- |
 | Find and verify relevant opportunities. | Compare job requirements with recorded skills and experience. | Prepare evidence-grounded resumes, review drafts and track applications. |
+
+---
 
 ## Product preview
 
@@ -47,14 +56,24 @@ I wanted one workspace that reduces this manual work while keeping the student i
 <details>
 <summary>Landing page and mobile workspace</summary>
 
-<p align="center">
-  <a href="docs/screenshots/landing.jpg"><img src="docs/screenshots/landing.jpg" alt="StudentSuccessful landing page" width="68%" /></a>
-  <a href="docs/screenshots/mobile-jobs.jpg"><img src="docs/screenshots/mobile-jobs.jpg" alt="Responsive job discovery screen on mobile" width="23%" /></a>
-</p>
+<table>
+  <tr>
+    <td width="72%" align="center" valign="top">
+      <a href="docs/screenshots/landing.jpg"><img src="docs/screenshots/landing.jpg" alt="StudentSuccessful landing page" width="100%" /></a><br />
+      <strong>Landing page</strong>
+    </td>
+    <td width="28%" align="center" valign="top">
+      <a href="docs/screenshots/mobile-jobs.jpg"><img src="docs/screenshots/mobile-jobs.jpg" alt="Responsive job discovery screen on mobile" width="100%" /></a><br />
+      <strong>Mobile workspace</strong>
+    </td>
+  </tr>
+</table>
 
 </details>
 
 <sub>Archived screenshots of the actual fictional-data demo. Listings and application states are examples, not current vacancies or personal application outcomes. Select an image for the full-size view.</sub>
+
+---
 
 ## System design
 
@@ -133,6 +152,8 @@ The backend returns a page of jobs (`items`, `page`, `page_size`, `total`, `tota
 
 Code: [jobs API](backend/app/api/job.py) · [job repository](backend/app/repositories/job.py) · [fit service](backend/app/services/fit.py).
 
+---
+
 ## Core logic — eligibility and evidence
 
 The rule engine separates job eligibility from the freshness of official evidence. It does not treat missing information as positive proof.
@@ -155,9 +176,19 @@ flowchart LR
 
 Fit analysis separately compares exact catalog skill IDs with recorded candidate evidence. Missing evidence is not proof of inability; unknown education or eligibility requirements remain unknown. Resume tailoring checks proposed wording against source facts before review.
 
+---
+
 ## Engineering journey
 
 Three product/data challenges and two programming challenges illustrate the design reflected in the implementation. The reasoning below is retrospective where development history is not documented.
+
+| # | Challenge | Core Solution | Key Modules |
+| --- | --- | --- | --- |
+| **01** | Inconsistent & duplicate job listings | Shared DTO adapters + source-aware canonical identity | [Adapters](backend/app/ingestion/adapters.py) · [Identity](backend/app/ingestion/identity_v3.py) |
+| **02** | Eligibility rules accepting/rejecting wrong jobs | Explicit versioned gates + separate freshness/publication check | [Eligibility v9](backend/app/ingestion/eligibility_v9.py) · [Publication](backend/app/ingestion/publication.py) |
+| **03** | Resume tailoring must preserve truth | FactBook evidence + TruthGuard claim validation | [FactBook](backend/app/services/tailoring/factbook.py) · [TruthGuard](backend/app/services/tailoring/guard.py) |
+| **04** | Database & file storage consistency | Uniquely keyed writes + Unit of Work + cleanup on failure | [Resume service](backend/app/services/resume.py) · [Unit of Work](backend/app/core/unit_of_work.py) |
+| **05** | Out-of-order HTTP responses | `AbortController` cleanup + active-state guard + timeouts | [Jobs page](frontend/components/jobs/JobsPage.tsx) · [Cancellation tests](frontend/lib/jobs/request-cancellation.test.ts) |
 
 ### 01 · Inconsistent and duplicate job listings
 
@@ -219,6 +250,8 @@ Three product/data challenges and two programming challenges illustrate the desi
 
 [Jobs page](frontend/components/jobs/JobsPage.tsx) · [Cancellation tests](frontend/lib/jobs/request-cancellation.test.ts)
 
+---
+
 ## Why this tech stack?
 
 I wanted a system that is easy to build, maintain and improve without adding unnecessary complexity.
@@ -244,6 +277,8 @@ The alternatives are retrospective comparisons, not benchmark results. I would r
 
 [Detailed engineering notes](docs/engineering-notes.md)
 
+---
+
 ## Reliability, testing & direction
 
 | Area | Implemented design | Next improvement |
@@ -256,6 +291,8 @@ The alternatives are retrospective comparisons, not benchmark results. I would r
 **Verified public snapshot:** 544 test cases passed, 41 migration revisions, clean build, and no known dependency vulnerabilities or secrets detected by the configured scans. See the [dated verification record](docs/public-verification.md) for scope and [current CI status](https://github.com/thanhtungnguyen-dev/studentsuccessful-public/actions/workflows/portfolio-checks.yml). No performance or hiring-outcome claims are made.
 
 **Direction:** improve job coverage and decision accuracy first, then measure reliability and query performance before introducing more infrastructure.
+
+---
 
 ## Run locally
 
@@ -278,6 +315,8 @@ Open **[localhost:3000/demo](http://localhost:3000/demo)**, then explore [Jobs](
 
 The CI runner installs, builds and exercises the fictional-data workspace. See the verification record for scope and remaining gaps. Never use production credentials.
 
+---
+
 ## Explore the code
 
 | Documentation | Implementation |
@@ -288,8 +327,11 @@ The CI runner installs, builds and exercises the fictional-data workspace. See t
 | [Fit analysis](docs/fit-analysis.md) · [Analytics](docs/analytics.md) | [Frontend](frontend) |
 | [Developer guide](docs/developer-guide.md) · [Public verification](docs/public-verification.md) | [Backend tests](backend/tests) |
 
-This public source portfolio intentionally excludes private operational data and deployment workflows; live integration routes are unmounted. See the [public edition scope](docs/public-scope.md) for synchronization boundaries. See [Security](SECURITY.md) and [Third-party notices](THIRD_PARTY_NOTICES.md). No new open-source license is granted.
+This public source portfolio intentionally excludes private operational data and deployment workflows; live integration routes are unmounted. See the [public edition scope](docs/public-scope.md) for synchronization boundaries. No new open-source license is granted.
+
+---
 
 <div align="center">
-  <strong>Better data. Explainable decisions. Students in control.</strong>
+  <strong>Better data. Explainable decisions. Students in control.</strong><br />
+  <sub>Built by <strong>Thanh Tung Nguyen</strong> · <a href="SECURITY.md">Security</a> · <a href="THIRD_PARTY_NOTICES.md">Third-party notices</a> · <a href="docs/public-scope.md">Public edition scope</a></sub>
 </div>
